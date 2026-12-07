@@ -1,22 +1,37 @@
+import { useState } from "react";
 import CardPreview from "./components/studio/CardPreview";
+import ElementEditor from "./components/studio/ElementEditor";
+import { newCard, saveCard } from "./db/cardRepo";
+import { db } from "./db/db";
 import type { Card } from "./types/card";
 
-const sample: Card = {
-  id: "1",
-  name: "Sample Card",
-  rarity: 5,
-  number: 1,
-  templateId: "default",
-  description: "A short description goes here.",
-  flavourText: "Flavour text goes here.",
-  labels: { left: "Fire", right: "Hero" },
-  artistName: "Artist",
-  creatorName: "Your Name",
-  year: 2026,
-  createdAt: Date.now(),
-  updatedAt: Date.now(),
-};
-
 export default function App() {
-  return <CardPreview card={sample} scale={0.6} />;
+  const [card, setCard] = useState<Card>(newCard());
+  const [status, setStatus] = useState("");
+
+  async function handleSave() {
+    try {
+      await saveCard({ ...card });
+      const saved = await db.cards.get(card.id); // reload (picks up updatedAt)
+      if (saved) setCard(saved);
+      setStatus("Saved ✓");
+    } catch (err) {
+      console.error(err);
+      setStatus("Save failed");
+    }
+    setTimeout(() => setStatus(""), 2000);
+  }
+
+  return (
+    <div style={{ display: "flex", gap: 32, padding: 24, alignItems: "flex-start" }}>
+      <div>
+        <ElementEditor card={card} onChange={setCard} />
+        <button onClick={handleSave} style={{ width: 320, padding: 8 }}>
+          Save card
+        </button>
+        <span style={{ marginLeft: 8 }}>{status}</span>
+      </div>
+      <CardPreview card={card} scale={0.6} />
+    </div>
+  );
 }
