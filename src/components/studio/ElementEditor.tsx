@@ -1,14 +1,19 @@
-import type { Card, Rarity } from "../../types/card";
+import type { Card, Collection, Rarity } from "../../types/card";
 import { db } from "../../db/db";
 
 interface Props {
   card: Card;
   onChange: (card: Card) => void;
+  collections: Collection[];
+  collectionName: string;
+  onCollectionNameChange: (name: string) => void;
 }
 
 const field: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, marginBottom: 12 };
 
-export default function ElementEditor({ card, onChange }: Props) {
+export default function ElementEditor({
+  card, onChange, collections, collectionName, onCollectionNameChange,
+}: Props) {
   const set = (patch: Partial<Card>) => onChange({ ...card, ...patch });
 
   async function handleImage(e: React.ChangeEvent<HTMLInputElement>) {
@@ -41,6 +46,19 @@ export default function ElementEditor({ card, onChange }: Props) {
       <div style={field}>
         <label>Name</label>
         <input value={card.name} onChange={e => set({ name: e.target.value })} />
+      </div>
+
+      <div style={field}>
+        <label>Collection</label>
+        <input
+          list="collection-list"
+          value={collectionName}
+          placeholder="Pick one or type a new name"
+          onChange={e => onCollectionNameChange(e.target.value)}
+        />
+        <datalist id="collection-list">
+          {collections.map(c => <option key={c.id} value={c.name} />)}
+        </datalist>
       </div>
 
       <div style={field}>
