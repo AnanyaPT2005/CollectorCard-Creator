@@ -1,4 +1,5 @@
 export type Rarity = 3 | 4 | 5; // star count
+export type Side = "front" | "back";
 
 export interface Card {
   id: string;
@@ -8,6 +9,7 @@ export interface Card {
   collectionId?: string;
   templateId: string;
   artAssetId?: string;      // main card image
+  backAssetId?: string;     // back design for this card only
   description?: string;     // optional
   flavourText?: string;     // optional
   labels?: { left?: string; right?: string };  // optional, free text
@@ -23,6 +25,7 @@ export interface Collection {
   name: string;
   description?: string;
   logoAssetId?: string;     // uploaded logo (preferred over name)
+  backAssetId?: string;     // default back design for all cards in the collection
   createdAt: number;
 }
 

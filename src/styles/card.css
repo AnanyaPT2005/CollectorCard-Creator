@@ -45,3 +45,19 @@
 .card__bottom { display: flex; justify-content: space-between; font-size: 20px; }
 .card__creator { opacity: 0.45; } /* watermark look */
 .card__artist { opacity: 0.8; }
+
+.cardback {
+  width: 750px;
+  height: 1050px;
+  box-sizing: border-box;
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1c1f26, #3a3f4b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-family: Georgia, serif;
+  font-size: 32px;
+}
+.cardback img { width: 100%; height: 100%; object-fit: cover; }

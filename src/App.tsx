@@ -5,26 +5,41 @@ import ElementEditor from "./components/studio/ElementEditor";
 import MyCollection from "./pages/MyCollection";
 import { newCard, saveCard } from "./db/cardRepo";
 import { getOrCreateCollection } from "./db/collectionRepo";
+import { downloadPng } from "./utils/exportPng";
 import { db } from "./db/db";
-import type { Card, Collection } from "./types/card";
+import type { Card, Collection, Side } from "./types/card";
 
 export default function App() {
   const [view, setView] = useState<"studio" | "gallery">("studio");
   const [card, setCard] = useState<Card>(newCard());
   const [collectionName, setCollectionName] = useState("");
+  const [pendingBack, setPendingBack] = useState<string>();
+  const [side, setSide] = useState<Side>("front");
   const [status, setStatus] = useState("");
 
   const collections = useLiveQuery(() => db.collections.toArray(), []) ?? [];
 
-  // Preview collection: existing one, or a temporary one for a newly typed name
   const typed = collectionName.trim();
-  const previewCollection: Collection | undefined =
-    collections.find(c => c.name.toLowerCase() === typed.toLowerCase()) ??
-    (typed ? { id: "", name: typed, createdAt: 0 } : undefined);
+  const existing = collections.find(c => c.name.toLowerCase() === typed.toLowerCase());
+  const previewCollection: Collection | undefined = typed
+    ? {
+        ...(existing ?? { id: "", name: typed, createdAt: 0 }),
+        backAssetId: pendingBack ?? existing?.backAssetId,
+      }
+    : undefined;
+
+  function changeCollectionName(name: string) {
+    setCollectionName(name);
+    setPendingBack(undefined);
+  }
 
   async function handleSave() {
     try {
       const col = await getOrCreateCollection(collectionName);
+      if (col && pendingBack) {
+        await db.collections.update(col.id, { backAssetId: pendingBack });
+        setPendingBack(undefined);
+      }
       await saveCard({ ...card, collectionId: col?.id });
       const saved = await db.cards.get(card.id);
       if (saved) setCard(saved);
@@ -39,12 +54,15 @@ export default function App() {
   function handleEdit(c: Card) {
     setCard(c);
     setCollectionName(collections.find(col => col.id === c.collectionId)?.name ?? "");
+    setPendingBack(undefined);
     setView("studio");
   }
 
   function handleNew() {
     setCard(newCard());
     setCollectionName("");
+    setPendingBack(undefined);
+    setSide("front");
     setView("studio");
   }
 
@@ -65,14 +83,23 @@ export default function App() {
               onChange={setCard}
               collections={collections}
               collectionName={collectionName}
-              onCollectionNameChange={setCollectionName}
+              onCollectionNameChange={changeCollectionName}
+              onCollectionBackChange={setPendingBack}
             />
-            <button onClick={handleSave} style={{ width: 320, padding: 8 }}>
-              Save card
-            </button>
-            <span style={{ marginLeft: 8 }}>{status}</span>
+            <button onClick={handleSave} style={{ width: 320, padding: 8 }}>Save card</button>
+            <div style={{ marginTop: 4 }}>{status}</div>
           </div>
-          <CardPreview card={card} collection={previewCollection} scale={0.6} />
+
+          <div>
+            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+              <button onClick={() => setSide("front")} style={{ fontWeight: side === "front" ? "bold" : "normal" }}>Front</button>
+              <button onClick={() => setSide("back")} style={{ fontWeight: side === "back" ? "bold" : "normal" }}>Back</button>
+              <button onClick={() => downloadPng(card, previewCollection, side)}>
+                Download {side} PNG
+              </button>
+            </div>
+            <CardPreview card={card} collection={previewCollection} side={side} scale={0.6} />
+          </div>
         </div>
       )}
     </div>

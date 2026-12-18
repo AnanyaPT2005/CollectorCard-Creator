@@ -7,23 +7,35 @@ interface Props {
   collections: Collection[];
   collectionName: string;
   onCollectionNameChange: (name: string) => void;
+  onCollectionBackChange: (assetId: string) => void;
 }
 
 const field: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, marginBottom: 12 };
 
 export default function ElementEditor({
-  card, onChange, collections, collectionName, onCollectionNameChange,
+  card, onChange, collections, collectionName, onCollectionNameChange, onCollectionBackChange,
 }: Props) {
   const set = (patch: Partial<Card>) => onChange({ ...card, ...patch });
 
+  async function storeImage(file: File) {
+    const id = crypto.randomUUID();
+    await db.assets.add({ id, name: file.name, blob: file, mimeType: file.type, createdAt: Date.now() });
+    return id;
+  }
+
   async function handleImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const id = crypto.randomUUID();
-    await db.assets.add({
-      id, name: file.name, blob: file, mimeType: file.type, createdAt: Date.now(),
-    });
-    set({ artAssetId: id });
+    if (file) set({ artAssetId: await storeImage(file) });
+  }
+
+  async function handleBack(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) set({ backAssetId: await storeImage(file) });
+  }
+
+  async function handleCollectionBack(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) onCollectionBackChange(await storeImage(file));
   }
 
   return (
@@ -64,6 +76,25 @@ export default function ElementEditor({
       <div style={field}>
         <label>Card image</label>
         <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
+      </div>
+
+      <div style={field}>
+        <label>Back design (this card only)</label>
+        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleBack} />
+        {card.backAssetId && (
+          <button onClick={() => set({ backAssetId: undefined })}>Remove (use collection back)</button>
+        )}
+      </div>
+
+      <div style={field}>
+        <label>Back design (default for whole collection)</label>
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={handleCollectionBack}
+          disabled={!collectionName.trim()}
+        />
+        {!collectionName.trim() && <small>Enter a collection first.</small>}
       </div>
 
       <div style={field}>
