@@ -4,7 +4,11 @@ import { db } from "../db/db";
 import { duplicateCard, deleteCard } from "../db/cardRepo";
 import { exportPdf, exportZip } from "../utils/exportPng";
 import CardPreview from "../components/studio/CardPreview";
-import type { Card } from "../types/card";
+import type { Card, Collection } from "../types/card";
+
+type ExportFn = (
+  cards: Card[], collections: Collection[], onProgress?: (d: number, t: number) => void
+) => Promise<void>;
 
 export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void }) {
   const [filter, setFilter] = useState("all");
@@ -23,7 +27,7 @@ export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void 
   // export in card-number order
   const ordered = [...shown].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
 
-  async function run(fn: typeof exportPdf) {
+  async function run(fn: ExportFn) {
     if (!ordered.length) return;
     try {
       await fn(ordered, collections!, (d, t) => setProgress(`Exporting ${d}/${t}…`));
@@ -36,17 +40,24 @@ export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void 
 
   return (
     <div>
-      <label>Filter by collection: </label>
-      <select value={filter} onChange={e => setFilter(e.target.value)}>
-        <option value="all">All cards</option>
-        <option value="none">No collection</option>
-        {collections.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
-      <span style={{ marginLeft: 12 }}>{shown.length} card(s)</span>
+      <div className="row" style={{ marginBottom: 12 }}>
+        <label>Filter by collection:</label>
+        <select style={{ width: 220 }} value={filter} onChange={e => setFilter(e.target.value)}>
+          <option value="all">All cards</option>
+          <option value="none">No collection</option>
+          {collections.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <span>{shown.length} card(s)</span>
+      </div>
 
-      <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center" }}>
-        <button disabled={!!progress} onClick={() => run(exportPdf)}>Export shown as PDF (A4)</button>
-        <button disabled={!!progress} onClick={() => run(exportZip)}>Export shown as PNG (ZIP)</button>
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        <button disabled={!!progress} onClick={() => run((c, cols, p) => exportPdf(c, cols, p, "pairs"))}>
+          PDF: front + back pairs (8 faces/page)
+        </button>
+        <button disabled={!!progress} onClick={() => run((c, cols, p) => exportPdf(c, cols, p, "max"))}>
+          PDF: max faces (9/page)
+        </button>
+        <button disabled={!!progress} onClick={() => run(exportZip)}>PNG (ZIP)</button>
         <span>{progress}</span>
       </div>
 
@@ -58,10 +69,12 @@ export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void 
               collection={collections.find(c => c.id === card.collectionId)}
               scale={0.3}
             />
-            <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-              <button onClick={() => onEdit(card)}>Edit</button>
-              <button onClick={() => duplicateCard(card.id)}>Duplicate</button>
-              <button onClick={() => confirm(`Delete "${card.name}"?`) && deleteCard(card.id)}>Delete</button>
+            <div className="row" style={{ marginTop: 6 }}>
+              <button className="small" onClick={() => onEdit(card)}>Edit</button>
+              <button className="small" onClick={() => duplicateCard(card.id)}>Duplicate</button>
+              <button className="small" onClick={() => confirm(`Delete "${card.name}"?`) && deleteCard(card.id)}>
+                Delete
+              </button>
             </div>
           </div>
         ))}

@@ -1,6 +1,8 @@
 import type { Card, Collection } from "../../types/card";
 import { artLayout } from "../../utils/artLayout";
-import { DEFAULT_ACCENT, DEFAULT_SHADE, normalizeLabels, shadeGradient } from "../../utils/cardStyle";
+import {
+  DEFAULT_ACCENT, holderGradient, normalizeLabels, resolveNameBg, resolveShade, shadeGradient,
+} from "../../utils/cardStyle";
 import FitText from "./FitText";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -13,6 +15,10 @@ if (typeof document !== "undefined" && document.fonts) {
     document.fonts.load(f).catch(() => {})
   );
 }
+
+// Drop shadow: 2px blur, 4px down (border also 2px right). Change the opacity here.
+const SHADOW_OPACITY = 0.4;
+const SHADOW_TEXT = `0px 4px 2px rgba(0, 0, 0, ${SHADOW_OPACITY})`;
 
 interface FaceProps {
   card: Card;
@@ -32,6 +38,12 @@ function sparkle(cx: number, cy: number, w: number, h: number, k = 0.16) {
 }
 
 function Frame({ uid, accent, hasLogo }: { uid: string; accent: string; hasLogo: boolean }) {
+  const shadow = (id: string, dx: number) => (
+    <filter id={`${uid}-${id}`} filterUnits="userSpaceOnUse" x="0" y="0" width="750" height="1050">
+      <feDropShadow dx={dx} dy={4} stdDeviation={1} floodColor="#000000" floodOpacity={SHADOW_OPACITY} />
+    </filter>
+  );
+
   return (
     <svg className="card__svg" width="750" height="1050" viewBox="0 0 750 1050">
       <defs>
@@ -41,13 +53,19 @@ function Frame({ uid, accent, hasLogo }: { uid: string; accent: string; hasLogo:
           {hasLogo && <rect x="600" y="21" width="130" height="130" fill="black" />}
           <rect x="347" y="968" width="56" height="24" fill="black" />
         </mask>
+        {shadow("sb", 2)}
+        {shadow("ss", 0)}
       </defs>
       <rect
         x="31.5" y="35.5" width="687" height="944" rx="23.5"
-        fill="none" stroke={accent} strokeWidth="3" mask={`url(#${uid}-frame)`}
+        fill="none" stroke={accent} strokeWidth="3"
+        filter={`url(#${uid}-sb)`} mask={`url(#${uid}-frame)`}
       />
-      <circle cx="81" cy="86" r="63.5" fill="none" stroke={accent} strokeWidth="3" />
-      <path d={sparkle(375, 979.5, 36, 40)} fill={accent} />
+      <circle
+        cx="81" cy="86" r="63.5" fill="none" stroke={accent} strokeWidth="3"
+        filter={`url(#${uid}-ss)`}
+      />
+      <path d={sparkle(375, 979.5, 36, 40)} fill={accent} filter={`url(#${uid}-ss)`} />
     </svg>
   );
 }
@@ -98,7 +116,9 @@ function Stars({ count, accent }: { count: number; accent: string }) {
 
 export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
   const accent = card.accent ?? DEFAULT_ACCENT;
-  const shade = card.shade ?? DEFAULT_SHADE;
+  const shade = resolveShade(card.shade, accent);
+    const textColor = card.textColor ?? accent;
+  const nameBg = resolveNameBg(card.nameBg, accent, textColor);
   const uid = "c" + card.id.replace(/[^a-zA-Z0-9]/g, "");
   const hasLogo = !!logoUrl;
 
@@ -124,7 +144,7 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
 
       <div className="card__shade" style={{ background: shadeGradient(shade) }} />
       <Frame uid={uid} accent={accent} hasLogo={hasLogo} />
-      <div className="card__nameholder" />
+      <div className="card__nameholder" style={{ background: holderGradient(nameBg) }} />
 
       {labels.length > 0 && <Tabs uid={uid} colors={labels.map(l => l.bg)} />}
       <Stars count={card.rarity} accent={accent} />
@@ -138,7 +158,8 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
       {card.number != null && (
         <FitText
           deps={String(card.number)} left={33} top={36} width={96} height={100}
-          max={80} min={24} style={{ color: accent, textAlign: "center", fontWeight: 400 }}
+          max={80} min={24}
+          style={{ color: accent, textAlign: "center", fontWeight: 400, textShadow: SHADOW_TEXT }}
         >
           {card.number}
         </FitText>
@@ -157,9 +178,10 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
         );
       })}
 
-      <FitText
+            <FitText
         deps={card.name} left={44} top={580} width={410} height={68}
-        max={36} min={14} style={{ color: accent, fontWeight: 500, textAlign: "left" }}
+        max={36} min={14}
+        style={{ color: textColor, fontWeight: 500, textAlign: "left", textShadow: SHADOW_TEXT }}
       >
         {card.name}
       </FitText>
@@ -167,7 +189,7 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
         <FitText
           deps={card.subtitle} left={44} top={642} width={410} height={30}
           max={24} min={12}
-          style={{ color: accent, fontWeight: 500, fontStyle: "italic", textAlign: "left" }}
+          style={{ color: textColor, fontWeight: 500, fontStyle: "italic", textAlign: "left", textShadow: SHADOW_TEXT }}
         >
           {card.subtitle}
         </FitText>
@@ -177,7 +199,7 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
         <FitText
           deps={descKey} left={72} top={707} width={605} height={248}
           max={24} min={11} multiline
-          style={{ color: "#FFFFFF", textAlign: "center", fontWeight: 400, textShadow: "0px 2px 2px rgba(55, 55, 55, 0.25)" }}
+          style={{ color: "#FFFFFF", textAlign: "center", fontWeight: 400, textShadow: SHADOW_TEXT }}
         >
           {card.description && <div>{card.description}</div>}
           {card.flavourText && (

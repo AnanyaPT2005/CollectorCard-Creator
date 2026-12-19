@@ -20,14 +20,16 @@ export interface Card {
   collectionId?: string;
   templateId: string;
   accent?: string;          // replaces all #DADADA elements
-  shade?: string;           // description gradient color
+    textColor?: string;       // name & subtitle text color (defaults to accent)
+  nameBg?: string;          // name holder color (auto from accent if empty)
+  shade?: string;           // description gradient: hex, "auto", or empty (= black)
   artAssetId?: string;
   artW?: number;
   artH?: number;
   artZoom?: number;
   artX?: number;
   artY?: number;
-  logoAssetId?: string;     // optional logo for this card
+  logoAssetId?: string;
   backAssetId?: string;
   description?: string;
   flavourText?: string;

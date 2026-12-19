@@ -3,7 +3,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import type { Card, CardLabel, LabelPreset, Rarity } from "../../types/card";
 import { db } from "../../db/db";
 import { storeImage, readSize } from "../../utils/assets";
-import { DEFAULT_ACCENT, DEFAULT_SHADE, normalizeLabels } from "../../utils/cardStyle";
+import { DEFAULT_ACCENT, normalizeLabels, resolveNameBg, resolveShade } from "../../utils/cardStyle";
+import Section from "../common/Section";
 
 interface Props {
   card: Card;
@@ -12,14 +13,13 @@ interface Props {
   onCollectionBackChange: (assetId: string) => void;
 }
 
-const field: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, marginBottom: 16 };
-const row: React.CSSProperties = { display: "flex", gap: 8, alignItems: "center" };
-
 export default function LeftPanel({ card, onChange, collectionName, onCollectionBackChange }: Props) {
   const set = (patch: Partial<Card>) => onChange({ ...card, ...patch });
   const artInput = useRef<HTMLInputElement>(null);
   const logoInput = useRef<HTMLInputElement>(null);
 
+  const accent = card.accent ?? DEFAULT_ACCENT;
+    const textColor = card.textColor ?? accent;
   const slots = normalizeLabels(card.labels);
   const presets: LabelPreset[] = useLiveQuery(() => db.labelPresets.toArray(), []) ?? [];
 
@@ -27,15 +27,19 @@ export default function LeftPanel({ card, onChange, collectionName, onCollection
     set({ labels: slots.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
 
   async function savePreset(l: CardLabel) {
-    if (!l.text.trim()) return;
-    const dup = presets.some(p => p.text === l.text && p.bg === l.bg && p.color === l.color);
-    if (!dup) await db.labelPresets.add({ id: crypto.randomUUID(), ...l, text: l.text.trim() });
+    const text = l.text.trim();
+    if (!text) return;
+    const dup = presets.some(p => p.text === text && p.bg === l.bg && p.color === l.color);
+    if (!dup) await db.labelPresets.add({ id: crypto.randomUUID(), text, bg: l.bg, color: l.color });
   }
 
-  function applyPreset(p: LabelPreset) {
+  const applyPreset = (i: number, p: LabelPreset) =>
+    setLabel(i, { text: p.text, bg: p.bg, color: p.color });
+
+  function applyToFreeSlot(p: LabelPreset) {
     let i = slots.findIndex(l => !l.text.trim());
     if (i === -1) i = 3; // all full: replace the last one
-    setLabel(i, { text: p.text, bg: p.bg, color: p.color });
+    applyPreset(i, p);
   }
 
   async function handleArt(e: React.ChangeEvent<HTMLInputElement>) {
@@ -71,154 +75,207 @@ export default function LeftPanel({ card, onChange, collectionName, onCollection
   }
 
   return (
-    <div style={{ width: 300, flexShrink: 0 }}>
-      <div style={field}>
-        <label>Rarity</label>
-        <div style={{ display: "flex", gap: 4 }}>
-          {([1, 2, 3, 4, 5] as Rarity[]).map(r => (
+    <div className="panel">
+      <div className="panel__title">Style</div>
+
+      <Section title="Rarity & colors">
+        <div className="field">
+          <label>Rarity</label>
+          <div className="seg">
+            {([1, 2, 3, 4, 5] as Rarity[]).map(r => (
+              <button
+                key={r}
+                className={card.rarity === r ? "active" : ""}
+                onClick={() => set({ rarity: r })}
+              >
+                {r}★
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label>Accent (border, stars, text)</label>
+          <div className="row">
+            <input type="color" value={accent} onChange={e => set({ accent: e.target.value })} />
+            <span className="grow mono">{accent.toUpperCase()}</span>
+            <button className="small" onClick={() => set({ accent: undefined })}>Reset</button>
+          </div>
+        </div>
+                <div className="field">
+          <label>Name & subtitle text</label>
+          <div className="row">
+            <input type="color" value={textColor} onChange={e => set({ textColor: e.target.value })} />
+            <span className="grow mono">{card.textColor ? card.textColor.toUpperCase() : "Same as accent"}</span>
+            <button className="small" onClick={() => set({ textColor: undefined })}>Reset</button>
+          </div>
+        </div>
+
+        <div className="field">
+          <label>Name holder</label>
+          <div className="row">
+            <input
+              type="color"
+              value={resolveNameBg(card.nameBg, accent, textColor)}
+              onChange={e => set({ nameBg: e.target.value })}
+            />
+            <span className="grow mono">{card.nameBg ? card.nameBg.toUpperCase() : "Auto from accent"}</span>
             <button
-              key={r}
-              onClick={() => set({ rarity: r })}
-              style={{ fontWeight: card.rarity === r ? "bold" : "normal", flex: 1 }}
+              className={`small ${!card.nameBg ? "active" : ""}`}
+              onClick={() => set({ nameBg: undefined })}
             >
-              {r}★
+              Auto
             </button>
-          ))}
+          </div>
         </div>
-      </div>
 
-      <div style={field}>
-        <label>Colors</label>
-        <div style={row}>
-          <input
-            type="color"
-            value={card.accent ?? DEFAULT_ACCENT}
-            onChange={e => set({ accent: e.target.value })}
-          />
-          <span style={{ flex: 1 }}>Accent (border, stars, text)</span>
-          <button onClick={() => set({ accent: undefined })}>Reset</button>
+        <div className="field">
+          <label>Description gradient</label>
+          <div className="row">
+            <input
+              type="color"
+              value={resolveShade(card.shade, accent)}
+              onChange={e => set({ shade: e.target.value })}
+            />
+            <span className="grow" />
+            <button
+              className={`small ${!card.shade ? "active" : ""}`}
+              onClick={() => set({ shade: undefined })}
+            >
+              Black
+            </button>
+            <button
+              className={`small ${card.shade === "auto" ? "active" : ""}`}
+              onClick={() => set({ shade: "auto" })}
+            >
+              Auto
+            </button>
+          </div>
         </div>
-        <div style={row}>
-          <input
-            type="color"
-            value={card.shade ?? DEFAULT_SHADE}
-            onChange={e => set({ shade: e.target.value })}
-          />
-          <span style={{ flex: 1 }}>Description gradient</span>
-          <button onClick={() => set({ shade: undefined })}>Reset</button>
-        </div>
-      </div>
+      </Section>
 
-      <div style={field}>
-        <label>Card image</label>
-        <input ref={artInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleArt} style={{ display: "none" }} />
-        <button onClick={() => artInput.current?.click()}>
+      <Section title="Card image">
+        <input ref={artInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleArt} hidden />
+        <button className="primary" onClick={() => artInput.current?.click()}>
           {card.artAssetId ? "Replace image" : "Insert image"}
         </button>
         <small>
           Recommended: 750 × 1050 px (5:7) at minimum, ideally 1500 × 2100 px at 300 DPI. PNG, JPG or WebP.
         </small>
         {card.artAssetId && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
-            <small>Tip: drag the card to move the image.</small>
+          <div className="field">
             <label>Zoom: {(card.artZoom ?? 1).toFixed(2)}×</label>
-            <input type="range" min={1} max={3} step={0.05} value={card.artZoom ?? 1}
-              onChange={e => set({ artZoom: Number(e.target.value) })} />
-            <label>Horizontal position</label>
-            <input type="range" min={0} max={100} step={0.5} value={card.artX ?? 50}
-              onChange={e => set({ artX: Number(e.target.value) })} />
-            <label>Vertical position</label>
-            <input type="range" min={0} max={100} step={0.5} value={card.artY ?? 50}
-              onChange={e => set({ artY: Number(e.target.value) })} />
-            <button onClick={() => set({ artZoom: 1, artX: 50, artY: 50 })}>Reset crop</button>
+            <input
+              type="range" min={1} max={3} step={0.05}
+              value={card.artZoom ?? 1}
+              onChange={e => set({ artZoom: Number(e.target.value) })}
+            />
+            <small>Drag the card to move the image.</small>
+            <button className="small" onClick={() => set({ artZoom: 1, artX: 50, artY: 50 })}>
+              Reset zoom & position
+            </button>
           </div>
         )}
-      </div>
+      </Section>
 
-      <div style={field}>
-        <label>Logo (optional, top right)</label>
-        <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogo} style={{ display: "none" }} />
-        <div style={row}>
-          <button onClick={() => logoInput.current?.click()}>
+      <Section title="Logo (optional)">
+        <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogo} hidden />
+        <div className="row">
+          <button className="grow" onClick={() => logoInput.current?.click()}>
             {card.logoAssetId ? "Replace logo" : "Insert logo"}
           </button>
           {card.logoAssetId && <button onClick={() => set({ logoAssetId: undefined })}>Remove</button>}
         </div>
         <small>Square transparent PNG, about 200 × 200 px. Without a logo the border is closed.</small>
-      </div>
+      </Section>
 
-      <div style={field}>
-        <label>Card No. (top left)</label>
+      <Section title="Card number">
         <input
           type="number"
           value={card.number ?? ""}
+          placeholder="Shown top left"
           onChange={e => set({ number: e.target.value ? Number(e.target.value) : undefined })}
         />
-      </div>
+      </Section>
 
-      <div style={field}>
-        <label>Labels (optional, up to 4)</label>
+      <Section title="Labels (optional, up to 4)">
         {slots.map((l, i) => (
-          <div key={i} style={row}>
+          <div key={i} className="labelrow">
             <input
-              style={{ flex: 1, minWidth: 0 }}
               value={l.text}
               placeholder={i === 0 ? "e.g. Element" : i === 1 ? "e.g. Class" : `Label ${i + 1}`}
               onChange={e => setLabel(i, { text: e.target.value })}
             />
-            <input type="color" title="Label holder color" value={l.bg}
-              onChange={e => setLabel(i, { bg: e.target.value })} />
-            <input type="color" title="Label font color" value={l.color}
-              onChange={e => setLabel(i, { color: e.target.value })} />
-            <button title="Save this label for reuse" onClick={() => savePreset(l)}>💾</button>
+            <div className="row">
+              <input type="color" title="Label holder color" value={l.bg}
+                onChange={e => setLabel(i, { bg: e.target.value })} />
+              <input type="color" title="Label font color" value={l.color}
+                onChange={e => setLabel(i, { color: e.target.value })} />
+              <select
+                className="grow"
+                value=""
+                onChange={e => {
+                  const p = presets.find(x => x.id === e.target.value);
+                  if (p) applyPreset(i, p);
+                }}
+              >
+                <option value="">{presets.length ? "Use saved…" : "No saved labels"}</option>
+                {presets.map(p => <option key={p.id} value={p.id}>{p.text}</option>)}
+              </select>
+              <button className="small" disabled={!l.text.trim()} onClick={() => savePreset(l)}>
+                Save
+              </button>
+            </div>
           </div>
         ))}
-        <small>Colors: left = label holder, right = font.</small>
+        <small>Colors: first = label holder, second = font. "Save" keeps the label for all your cards.</small>
 
-        {presets.length > 0 && (
-          <>
-            <label style={{ marginTop: 6 }}>Saved labels (click to use)</label>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="field">
+          <label>Saved labels ({presets.length})</label>
+          {presets.length === 0 ? (
+            <small>None yet. Type a label, pick its colors and press Save.</small>
+          ) : (
+            <div className="chips">
               {presets.map(p => (
-                <span key={p.id} style={{ display: "inline-flex", border: "1px solid #888", borderRadius: 4, overflow: "hidden" }}>
+                <span key={p.id} className="chip">
                   <button
-                    onClick={() => applyPreset(p)}
-                    style={{ background: p.bg, color: p.color, border: "none", padding: "2px 8px", cursor: "pointer" }}
+                    title="Add to the first empty slot"
+                    style={{ background: p.bg, color: p.color }}
+                    onClick={() => applyToFreeSlot(p)}
                   >
                     {p.text}
                   </button>
-                  <button
-                    title="Delete saved label"
-                    onClick={() => db.labelPresets.delete(p.id)}
-                    style={{ border: "none", padding: "2px 6px", cursor: "pointer" }}
-                  >
+                  <button className="chip__x" title="Delete saved label" onClick={() => db.labelPresets.delete(p.id)}>
                     ×
                   </button>
                 </span>
               ))}
             </div>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      </Section>
 
-      <div style={field}>
-        <label>Back design (this card only)</label>
-        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleBack} />
-        {card.backAssetId && (
-          <button onClick={() => set({ backAssetId: undefined })}>Remove (use collection back)</button>
-        )}
-      </div>
-
-      <div style={field}>
-        <label>Back design (default for whole collection)</label>
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          onChange={handleCollectionBack}
-          disabled={!collectionName.trim()}
-        />
-        {!collectionName.trim() && <small>Enter a collection first.</small>}
-      </div>
+      <Section title="Back design" defaultOpen={false}>
+        <div className="field">
+          <label>This card only</label>
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleBack} />
+          {card.backAssetId && (
+            <button className="small" onClick={() => set({ backAssetId: undefined })}>
+              Remove (use collection back)
+            </button>
+          )}
+        </div>
+        <div className="field">
+          <label>Default for the whole collection</label>
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleCollectionBack}
+            disabled={!collectionName.trim()}
+          />
+          {!collectionName.trim() && <small>Enter a collection first.</small>}
+        </div>
+      </Section>
     </div>
   );
 }

@@ -69,9 +69,12 @@ export default function App() {
   }
 
   return (
-    <div style={{ padding: 24 }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-        <button onClick={handleNew}>New card</button>
+    <div className="app">
+      <header className="topbar">
+        <div className="row">
+          <h1>Card Creator</h1>
+          <button onClick={handleNew}>+ New card</button>
+        </div>
         <button onClick={() => setView(view === "gallery" ? "studio" : "gallery")}>
           {view === "gallery" ? "Back to studio" : "My collection"}
         </button>
@@ -80,7 +83,7 @@ export default function App() {
       {view === "gallery" ? (
         <MyCollection onEdit={handleEdit} />
       ) : (
-        <div style={{ display: "flex", gap: 32, justifyContent: "center", alignItems: "flex-start" }}>
+        <div className="studio">
           <LeftPanel
             card={card}
             onChange={setCard}
@@ -88,10 +91,12 @@ export default function App() {
             onCollectionBackChange={setPendingBack}
           />
 
-          <div style={{ position: "sticky", top: 16 }}>
-            <div style={{ display: "flex", gap: 8, marginBottom: 8, justifyContent: "center" }}>
-              <button onClick={() => setSide("front")} style={{ fontWeight: side === "front" ? "bold" : "normal" }}>Front</button>
-              <button onClick={() => setSide("back")} style={{ fontWeight: side === "back" ? "bold" : "normal" }}>Back</button>
+          <div className="stage">
+            <div className="row stage__bar">
+              <div className="seg">
+                <button className={side === "front" ? "active" : ""} onClick={() => setSide("front")}>Front</button>
+                <button className={side === "back" ? "active" : ""} onClick={() => setSide("back")}>Back</button>
+              </div>
               <button onClick={() => downloadPng(card, previewCollection, side)}>
                 Download {side} PNG
               </button>

@@ -10,26 +10,26 @@ interface Props {
   status: string;
 }
 
-const field: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, marginBottom: 16 };
-
 export default function RightPanel({
   card, onChange, collections, collectionName, onCollectionNameChange, onSave, status,
 }: Props) {
   const set = (patch: Partial<Card>) => onChange({ ...card, ...patch });
 
   return (
-    <div style={{ width: 300, flexShrink: 0 }}>
-      <div style={field}>
+    <div className="panel">
+      <div className="panel__title">Details</div>
+
+      <div className="field">
         <label>Name</label>
         <input value={card.name} onChange={e => set({ name: e.target.value })} />
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Subtitle (optional)</label>
         <input value={card.subtitle ?? ""} onChange={e => set({ subtitle: e.target.value })} />
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Collection</label>
         <input
           list="collection-list"
@@ -42,27 +42,27 @@ export default function RightPanel({
         </datalist>
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Description</label>
         <textarea rows={5} value={card.description ?? ""} onChange={e => set({ description: e.target.value })} />
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Flavour text</label>
         <textarea rows={4} value={card.flavourText ?? ""} onChange={e => set({ flavourText: e.target.value })} />
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Artist (bottom right)</label>
         <input value={card.artistName ?? ""} onChange={e => set({ artistName: e.target.value })} />
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Creator (bottom left)</label>
         <input value={card.creatorName ?? ""} onChange={e => set({ creatorName: e.target.value })} />
       </div>
 
-      <div style={field}>
+      <div className="field">
         <label>Date (year)</label>
         <input
           type="number"
@@ -71,10 +71,8 @@ export default function RightPanel({
         />
       </div>
 
-      <button onClick={onSave} style={{ width: "100%", padding: 10, fontWeight: "bold" }}>
-        Save card
-      </button>
-      <div style={{ marginTop: 6, minHeight: 20 }}>{status}</div>
+      <button className="primary save" onClick={onSave}>Save card</button>
+      <div className="status">{status}</div>
     </div>
   );
 }
