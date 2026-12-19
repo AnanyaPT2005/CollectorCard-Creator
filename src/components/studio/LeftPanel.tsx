@@ -3,6 +3,7 @@ import Section from "../common/Section";
 import {
   RarityField, ColorFields, TextColorFields, ImageFields, LogoField, NumberField, LabelsFields, BackFields,
 } from "./EditorParts";
+import CardFinishFields from "./CardFinishFields";
 
 interface Props {
   card: Card;
@@ -25,6 +26,9 @@ export default function LeftPanel({ card, set, collectionName, onCollectionBackC
       <Section title="Card image">
         <ImageFields card={card} set={set} />
       </Section>
+      <Section title="Card finish (optional)" defaultOpen={false}>
+  <CardFinishFields card={card} set={set} />
+</Section>
 
       <Section title="Logo (optional)">
         <LogoField card={card} set={set} />

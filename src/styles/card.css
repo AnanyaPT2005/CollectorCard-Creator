@@ -64,3 +64,248 @@
 .cardback img { width: 100%; height: 100%; object-fit: cover; }
 
 .card__logo img { filter: drop-shadow(0px 4px 2px rgba(0, 0, 0, 0.4)); }
+
+.card-finish-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: 37.5px;
+  overflow: hidden;
+  opacity: var(--finish-opacity);
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse at var(--shine-x) var(--shine-y), rgba(255,255,255,.75), transparent 35%),
+    linear-gradient(125deg, transparent 20%, rgba(255,255,255,.3) 45%, transparent 65%);
+}
+
+.card-finish-overlay.holographic {
+  background:
+    radial-gradient(ellipse at var(--shine-x) var(--shine-y), rgba(255,255,255,.7), transparent 35%),
+    repeating-linear-gradient(115deg, rgba(255,80,180,.12) 0%, rgba(80,220,255,.16) 15%, rgba(190,120,255,.13) 30%, rgba(255,230,120,.12) 45%);
+}
+
+.card-finish-overlay.metallic {
+  background:
+    linear-gradient(115deg, transparent 15%, rgba(255,255,255,.65) 45%, transparent 65%),
+    radial-gradient(ellipse at var(--shine-x) var(--shine-y), var(--finish-color), transparent 55%);
+}
+
+
+.card-holo-stage {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--htg-ry, 0deg))
+    rotateY(var(--htg-rx, 0deg));
+  will-change: transform;
+}
+
+.card-holo-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 37.5px;
+  pointer-events: none;
+}
+
+.card-holo-glare {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
+    rgba(98, 230, 255, 0.5),
+    rgba(255, 138, 225, 0.45),
+    rgba(255, 233, 92, 0.4),
+    rgba(177, 140, 255, 0.45),
+    rgba(125, 255, 196, 0.4),
+    rgba(98, 230, 255, 0.5)
+  );
+  mix-blend-mode: screen;
+  opacity: 0.62;
+  filter: blur(6px);
+}
+
+.card-holo-foil {
+  position: absolute;
+  inset: -30%;
+  background: repeating-linear-gradient(
+    104deg,
+    rgba(255, 255, 255, 0.09) 0px,
+    rgba(255, 255, 255, 0.09) 1px,
+    transparent 1px,
+    transparent 3px,
+    rgba(255, 255, 255, 0.043) 3px,
+    rgba(255, 255, 255, 0.043) 4px,
+    transparent 4px,
+    transparent 7px
+  );
+  mix-blend-mode: color-dodge;
+  transform: translate(
+    var(--htg-fx, 0px),
+    var(--htg-fy, 0px)
+  );
+}
+
+
+/* Holographic finish: deliberately subtle */
+.card-holo-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 37.5px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.card-holo-glare {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
+    rgba(98, 230, 255, 0.35),
+    rgba(255, 138, 225, 0.3),
+    rgba(255, 233, 92, 0.25),
+    rgba(177, 140, 255, 0.3),
+    rgba(125, 255, 196, 0.25),
+    rgba(98, 230, 255, 0.35)
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--finish-intensity, 25) * 0.003);
+  filter: blur(8px);
+}
+
+.card-holo-glare:not(.rainbow) {
+  background: radial-gradient(
+    ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
+    color-mix(in srgb, var(--holo-color) 65%, transparent),
+    transparent 65%
+  );
+}
+
+.card-holo-foil {
+  position: absolute;
+  inset: -30%;
+  background: repeating-linear-gradient(
+    104deg,
+    rgba(255, 255, 255, 0.07) 0px,
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--finish-intensity, 25) * 0.0025);
+  transform: translate(var(--htg-fx, 0px), var(--htg-fy, 0px));
+}
+
+/* Metallic card text */
+.card__metallic-text {
+  z-index: 31;
+  background: linear-gradient(
+    110deg,
+    var(--metallic-color) 0%,
+    #ffffff 38%,
+    var(--metallic-color) 52%,
+    #ffffff 68%,
+    var(--metallic-color) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* Metallic border stays above holographic surface */
+.card--metallic .card__frame {
+  position: absolute;
+  z-index: 31;
+  pointer-events: none;
+}
+
+
+/* Holographic stage */
+.card-holo-stage {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--htg-ry, 0deg))
+    rotateY(var(--htg-rx, 0deg));
+  will-change: transform;
+}
+
+/* Holographic overlay */
+.card-holo-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 37.5px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.card-holo-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
+    color-mix(in srgb, var(--holo-color) 55%, transparent),
+    transparent 65%
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--finish-intensity, 25) * 0.003);
+  filter: blur(8px);
+}
+
+.card-holo-glare.rainbow {
+  background: conic-gradient(
+    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
+    rgba(98, 230, 255, 0.35),
+    rgba(255, 138, 225, 0.3),
+    rgba(255, 233, 92, 0.25),
+    rgba(177, 140, 255, 0.3),
+    rgba(125, 255, 196, 0.25),
+    rgba(98, 230, 255, 0.35)
+  );
+}
+
+.card-holo-foil {
+  position: absolute;
+  inset: -30%;
+  background: repeating-linear-gradient(
+    104deg,
+    rgba(255, 255, 255, 0.07) 0px,
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--finish-intensity, 25) * 0.0025);
+  transform: translate(
+    var(--htg-fx, 0px),
+    var(--htg-fy, 0px)
+  );
+}
+
+/* Metallic text */
+.card__metallic-text,
+.card__metallic-text * {
+  background-image: linear-gradient(
+    110deg,
+    var(--metallic-color) 0%,
+    #ffffff 38%,
+    var(--metallic-color) 52%,
+    #ffffff 68%,
+    var(--metallic-color) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  text-shadow: none !important;
+  position: relative;
+  z-index: 31;
+}
+
+/* Metallic frame stays above holographic surface */
+.card__frame {
+  pointer-events: none;
+}

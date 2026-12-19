@@ -6,6 +6,7 @@ import {
   LabelsFields, BackFields, TextFields,
 } from "./EditorParts";
 import type { Card, Collection, Side } from "../../types/card";
+import CardFinishFields from "./CardFinishFields";
 
 interface Props {
   card: Card;
@@ -101,6 +102,28 @@ export default function MobileStudio(p: Props) {
               {tab === "image" && (
                 <>
                   <ImageFields card={p.card} set={p.set} />
+                  {tab === "image" && (
+  <>
+    <ImageFields card={p.card} set={p.set} />
+
+    <Section title="Card finish (optional)" defaultOpen={false}>
+      <CardFinishFields card={p.card} set={p.set} />
+    </Section>
+
+    <Section title="Logo" defaultOpen={false}>
+      <LogoField card={p.card} set={p.set} />
+    </Section>
+
+    <Section title="Back design" defaultOpen={false}>
+      <BackFields
+        card={p.card}
+        set={p.set}
+        collectionName={p.collectionName}
+        onCollectionBackChange={p.onCollectionBackChange}
+      />
+    </Section>
+  </>
+)}
                   <Section title="Logo" defaultOpen={false}>
                     <LogoField card={p.card} set={p.set} />
                   </Section>

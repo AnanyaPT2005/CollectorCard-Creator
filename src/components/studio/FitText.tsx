@@ -1,21 +1,37 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 interface Props {
   children: ReactNode;
-  deps: string;        // changes whenever the content changes, triggers a refit
+  deps: string;
   left: number;
   top: number;
   width: number;
   height: number;
-  max: number;         // starting font size
-  min: number;         // smallest allowed font size
-  multiline?: boolean; // wrap text (description); otherwise one line
+  max: number;
+  min: number;
+  multiline?: boolean;
   style?: CSSProperties;
+  className?: string;
 }
 
-// Draws text in a fixed box and shrinks the font until it fits (down to `min`).
 export default function FitText({
-  children, deps, left, top, width, height, max, min, multiline = false, style,
+  children,
+  deps,
+  left,
+  top,
+  width,
+  height,
+  max,
+  min,
+  multiline = false,
+  style,
+  className,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -26,9 +42,11 @@ export default function FitText({
     const fit = () => {
       let size = max;
       el.style.fontSize = `${size}px`;
+
       while (
         size > min &&
-        (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)
+        (el.scrollHeight > el.clientHeight ||
+          el.scrollWidth > el.clientWidth)
       ) {
         size -= 0.5;
         el.style.fontSize = `${size}px`;
@@ -36,17 +54,24 @@ export default function FitText({
     };
 
     fit();
-    document.fonts.ready.then(fit);                       // refit once fonts load
+    document.fonts.ready.then(fit);
     document.fonts.addEventListener("loadingdone", fit);
-    return () => document.fonts.removeEventListener("loadingdone", fit);
+
+    return () => {
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
   }, [deps, max, min, width, height]);
 
   return (
     <div
       ref={ref}
+      className={className}
       style={{
         position: "absolute",
-        left, top, width, height,
+        left,
+        top,
+        width,
+        height,
         overflow: "hidden",
         lineHeight: multiline ? 1.208 : `${height}px`,
         whiteSpace: multiline ? "pre-wrap" : "nowrap",
