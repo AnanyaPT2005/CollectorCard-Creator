@@ -1,24 +1,59 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import CardPreview from "./components/studio/CardPreview";
 import LeftPanel from "./components/studio/LeftPanel";
 import RightPanel from "./components/studio/RightPanel";
+import MobileStudio from "./components/studio/MobileStudio";
 import MyCollection from "./pages/MyCollection";
+import { useIsMobile } from "./hooks/useIsMobile";
 import { newCard, saveCard } from "./db/cardRepo";
 import { getOrCreateCollection } from "./db/collectionRepo";
 import { downloadPng } from "./utils/exportPng";
 import { db } from "./db/db";
 import type { Card, Collection, Side } from "./types/card";
 
+const DRAFT_KEY = "draft";
+interface Draft { card: Card; collectionName: string; pendingBack?: string }
+
 export default function App() {
+  const isMobile = useIsMobile();
   const [view, setView] = useState<"studio" | "gallery">("studio");
   const [card, setCard] = useState<Card>(newCard());
   const [collectionName, setCollectionName] = useState("");
   const [pendingBack, setPendingBack] = useState<string>();
   const [side, setSide] = useState<Side>("front");
   const [status, setStatus] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   const collections = useLiveQuery(() => db.collections.toArray(), []) ?? [];
+  const set = (patch: Partial<Card>) => setCard(c => ({ ...c, ...patch }));
+
+  // Restore the unsaved draft after a reload
+  useEffect(() => {
+    navigator.storage?.persist?.();
+    db.settings.get(DRAFT_KEY)
+      .then(s => {
+        const d = s?.value as Draft | undefined;
+        if (d?.card) {
+          setCard(d.card);
+          setCollectionName(d.collectionName ?? "");
+          setPendingBack(d.pendingBack);
+        }
+      })
+      .catch(console.error)
+      .finally(() => setLoaded(true));
+  }, []);
+
+  // Autosave the draft
+  useEffect(() => {
+    if (!loaded) return;
+    const t = setTimeout(() => {
+      db.settings
+        .put({ key: DRAFT_KEY, value: { card, collectionName, pendingBack } satisfies Draft })
+        .catch(console.error);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [card, collectionName, pendingBack, loaded]);
 
   const typed = collectionName.trim();
   const existing = collections.find(c => c.name.toLowerCase() === typed.toLowerCase());
@@ -68,11 +103,36 @@ export default function App() {
     setView("studio");
   }
 
+  const download = () => downloadPng(card, previewCollection, side);
+
+  if (!loaded) return null;
+
+  if (isMobile && view === "studio") {
+    return (
+      <MobileStudio
+        card={card}
+        set={set}
+        collections={collections}
+        previewCollection={previewCollection}
+        collectionName={collectionName}
+        onCollectionNameChange={changeCollectionName}
+        onCollectionBackChange={setPendingBack}
+        side={side}
+        onSide={setSide}
+        onSave={handleSave}
+        status={status}
+        onDownload={download}
+        onNew={handleNew}
+        onGallery={() => setView("gallery")}
+      />
+    );
+  }
+
   return (
     <div className="app">
       <header className="topbar">
         <div className="row">
-          <h1>Card Creator</h1>
+          <h1>CollectCard Creator</h1>
           <button onClick={handleNew}>+ New card</button>
         </div>
         <button onClick={() => setView(view === "gallery" ? "studio" : "gallery")}>
@@ -86,7 +146,7 @@ export default function App() {
         <div className="studio">
           <LeftPanel
             card={card}
-            onChange={setCard}
+            set={set}
             collectionName={collectionName}
             onCollectionBackChange={setPendingBack}
           />
@@ -97,9 +157,7 @@ export default function App() {
                 <button className={side === "front" ? "active" : ""} onClick={() => setSide("front")}>Front</button>
                 <button className={side === "back" ? "active" : ""} onClick={() => setSide("back")}>Back</button>
               </div>
-              <button onClick={() => downloadPng(card, previewCollection, side)}>
-                Download {side} PNG
-              </button>
+              <button onClick={download}>Download {side} PNG</button>
             </div>
             <CardPreview
               card={card}
@@ -107,13 +165,13 @@ export default function App() {
               side={side}
               flippable
               scale={0.7}
-              onArtChange={patch => setCard(c => ({ ...c, ...patch }))}
+              onArtChange={set}
             />
           </div>
 
           <RightPanel
             card={card}
-            onChange={setCard}
+            set={set}
             collections={collections}
             collectionName={collectionName}
             onCollectionNameChange={changeCollectionName}

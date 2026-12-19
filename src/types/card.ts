@@ -21,6 +21,8 @@ export interface Card {
   templateId: string;
   accent?: string;          // replaces all #DADADA elements
     textColor?: string;       // name & subtitle text color (defaults to accent)
+      descColor?: string;       // description + flavour text color
+  starColor?: string;       // rarity star color (defaults to accent)
   nameBg?: string;          // name holder color (auto from accent if empty)
   shade?: string;           // description gradient: hex, "auto", or empty (= black)
   artAssetId?: string;

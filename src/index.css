@@ -137,3 +137,32 @@ button.save { width: 100%; padding: 11px; margin-top: 4px; }
 .chip { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .chip button { border: none; border-radius: 0; padding: 4px 10px; font-size: 12px; }
 .chip button.chip__x { background: var(--panel2); color: var(--muted); padding: 4px 8px; }
+
+/* ---------- mobile studio ---------- */
+.mobile { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.mtop {
+  display: flex; gap: 6px; align-items: center; justify-content: space-between;
+  padding: 8px; background: var(--panel); border-bottom: 1px solid var(--border);
+}
+.mtop button { padding: 7px 9px; font-size: 13px; white-space: nowrap; }
+.mstage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mbottom {
+  background: var(--panel); border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.mtabs { display: flex; gap: 8px; padding: 10px; }
+.mtabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; }
+.mtabs button b { font-size: 18px; font-weight: 500; }
+.msheet { display: flex; flex-direction: column; max-height: 46dvh; }
+.msheet__head { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.msheet__body {
+  overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.msheet__body .field { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .app { padding: 12px; }
+  .topbar { flex-wrap: wrap; gap: 8px; }
+  input:not([type="color"]):not([type="range"]):not([type="file"]), textarea, select { font-size: 16px; }
+}

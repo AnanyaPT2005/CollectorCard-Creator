@@ -118,6 +118,8 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
   const accent = card.accent ?? DEFAULT_ACCENT;
   const shade = resolveShade(card.shade, accent);
     const textColor = card.textColor ?? accent;
+      const descColor = card.descColor ?? "#FFFFFF";
+  const starColor = card.starColor ?? accent;
   const nameBg = resolveNameBg(card.nameBg, accent, textColor);
   const uid = "c" + card.id.replace(/[^a-zA-Z0-9]/g, "");
   const hasLogo = !!logoUrl;
@@ -143,11 +145,12 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
       </div>
 
       <div className="card__shade" style={{ background: shadeGradient(shade) }} />
-      <Frame uid={uid} accent={accent} hasLogo={hasLogo} />
+      
       <div className="card__nameholder" style={{ background: holderGradient(nameBg) }} />
+      <Frame uid={uid} accent={accent} hasLogo={hasLogo} />
 
       {labels.length > 0 && <Tabs uid={uid} colors={labels.map(l => l.bg)} />}
-      <Stars count={card.rarity} accent={accent} />
+            <Stars count={card.rarity} accent={starColor} />
 
       {hasLogo && (
         <div className="card__logo">
@@ -187,7 +190,7 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
       </FitText>
       {card.subtitle && (
         <FitText
-          deps={card.subtitle} left={44} top={642} width={410} height={30}
+          deps={card.subtitle} left={44} top={639} width={410} height={28}
           max={24} min={12}
           style={{ color: textColor, fontWeight: 500, fontStyle: "italic", textAlign: "left", textShadow: SHADOW_TEXT }}
         >
@@ -199,7 +202,7 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
         <FitText
           deps={descKey} left={72} top={707} width={605} height={248}
           max={24} min={11} multiline
-          style={{ color: "#FFFFFF", textAlign: "center", fontWeight: 400, textShadow: SHADOW_TEXT }}
+          style={{ color: descColor, textAlign: "center", fontWeight: 400, textShadow: SHADOW_TEXT }}
         >
           {card.description && <div>{card.description}</div>}
           {card.flavourText && (

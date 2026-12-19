@@ -1,11 +1,12 @@
 import Dexie, { type Table } from "dexie";
-import type { Card, Collection, Asset, Setting } from "../types/card";
+import type { Card, Collection, Asset, Setting, LabelPreset } from "../types/card";
 
 class CardDB extends Dexie {
   cards!: Table<Card, string>;
   collections!: Table<Collection, string>;
   assets!: Table<Asset, string>;
   settings!: Table<Setting, string>;
+  labelPresets!: Table<LabelPreset, string>;
 
   constructor() {
     super("CardCreatorDB");
@@ -14,6 +15,9 @@ class CardDB extends Dexie {
       collections: "id, name, createdAt",
       assets: "id, createdAt",
       settings: "key",
+    });
+    this.version(2).stores({
+      labelPresets: "id, text",
     });
   }
 }

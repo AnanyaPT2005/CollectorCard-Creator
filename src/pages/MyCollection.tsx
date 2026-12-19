@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db/db";
 import { duplicateCard, deleteCard } from "../db/cardRepo";
 import { exportPdf, exportZip } from "../utils/exportPng";
+import { useIsMobile } from "../hooks/useIsMobile";
 import CardPreview from "../components/studio/CardPreview";
 import type { Card, Collection } from "../types/card";
 
@@ -11,6 +12,8 @@ type ExportFn = (
 ) => Promise<void>;
 
 export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void }) {
+  // all hooks must stay inside this function, before any early return
+  const isMobile = useIsMobile();
   const [filter, setFilter] = useState("all");
   const [progress, setProgress] = useState("");
   const cards = useLiveQuery(() => db.cards.toArray(), []);
@@ -40,7 +43,7 @@ export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void 
 
   return (
     <div>
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row" style={{ marginBottom: 12, flexWrap: "wrap" }}>
         <label>Filter by collection:</label>
         <select style={{ width: 220 }} value={filter} onChange={e => setFilter(e.target.value)}>
           <option value="all">All cards</option>
@@ -67,7 +70,7 @@ export default function MyCollection({ onEdit }: { onEdit: (card: Card) => void 
             <CardPreview
               card={card}
               collection={collections.find(c => c.id === card.collectionId)}
-              scale={0.3}
+              scale={isMobile ? 0.2 : 0.3}
             />
             <div className="row" style={{ marginTop: 6 }}>
               <button className="small" onClick={() => onEdit(card)}>Edit</button>
