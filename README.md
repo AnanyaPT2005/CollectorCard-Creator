@@ -1,32 +1,16 @@
-# React + TypeScript + Vite
+## A personal project I made for fun
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+You can make your own tcg cards or collector cards in this. It Allows custom images and colors.
+The frame and overall style of the card has a fantasy minimal aesthetic.
 
-Currently, two official plugins are available:
+### Features:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- custom images
+- dynamic color customisation
+- optional logo
+- can save label/tag presets
+- customizable back view
+- supports card exports as a zip file or pdf.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+I'm planning to polish the features and add different card frame styles.Maybe even a holographic effect for rarer cards.
+This is a mini project done for fun and experimentation. The ui is still a bit iffy. Will work on it.
