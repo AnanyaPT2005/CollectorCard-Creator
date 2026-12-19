@@ -16,6 +16,8 @@ export interface Card {
   name: string;
   subtitle?: string;
   rarity: Rarity;
+    hp?: number;
+  attack?: number;
   number?: number;
   collectionId?: string;
   templateId: string;

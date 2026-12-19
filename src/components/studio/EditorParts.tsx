@@ -310,6 +310,33 @@ export function TextFields({ card, set, collections, collectionName, onCollectio
         <label>Subtitle (optional)</label>
         <input value={card.subtitle ?? ""} onChange={e => set({ subtitle: e.target.value })} />
       </div>
+            <div className="field">
+        <label>HP (optional)</label>
+        <input
+          type="number"
+          min={0}
+          step={1}
+          value={card.hp ?? ""}
+          placeholder="e.g. 120"
+          onChange={e => set({
+            hp: e.target.value === "" ? undefined : Number(e.target.value)
+          })}
+        />
+      </div>
+
+      <div className="field">
+        <label>ATK (optional)</label>
+        <input
+          type="number"
+          min={0}
+          step={1}
+          value={card.attack ?? ""}
+          placeholder="e.g. 85"
+          onChange={e => set({
+            attack: e.target.value === "" ? undefined : Number(e.target.value)
+          })}
+        />
+      </div>
       <div className="field">
         <label>Collection</label>
         <input

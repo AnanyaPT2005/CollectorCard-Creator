@@ -198,10 +198,60 @@ export function CardFace({ card, artUrl, logoUrl }: FaceProps) {
         </FitText>
       )}
 
-      {(card.description || card.flavourText) && (
+            {(card.hp != null || card.attack != null) && (
+        <>
+          {card.hp != null && (
+            <FitText
+              deps={String(card.hp)}
+              left={72}
+              top={678}
+              width={260}
+              height={38}
+              max={26}
+              min={13}
+              style={{
+                color: descColor,
+                textAlign: "left",
+                fontWeight: 500,
+                textShadow: SHADOW_TEXT,
+              }}
+            >
+              HP: {card.hp}
+            </FitText>
+          )}
+
+          {card.attack != null && (
+            <FitText
+              deps={String(card.attack)}
+              left={418}
+              top={678}
+              width={260}
+              height={38}
+              max={26}
+              min={13}
+              style={{
+                color: descColor,
+                textAlign: "right",
+                fontWeight: 500,
+                textShadow: SHADOW_TEXT,
+              }}
+            >
+              ATK: {card.attack}
+            </FitText>
+          )}
+        </>
+      )}
+
+            {(card.description || card.flavourText) && (
         <FitText
-          deps={descKey} left={72} top={707} width={605} height={248}
-          max={24} min={11} multiline
+          deps={descKey}
+          left={72}
+          top={card.hp != null || card.attack != null ? 730 : 707}
+          width={605}
+          height={card.hp != null || card.attack != null ? 225 : 248}
+          max={24}
+          min={11}
+          multiline
           style={{ color: descColor, textAlign: "center", fontWeight: 400, textShadow: SHADOW_TEXT }}
         >
           {card.description && <div>{card.description}</div>}
