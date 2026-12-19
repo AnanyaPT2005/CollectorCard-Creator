@@ -4,9 +4,9 @@ export const DEFAULT_ACCENT = "#DADADA";
 export const DEFAULT_SHADE = "#000000";
 export const DEFAULT_LABEL: CardLabel = { text: "", bg: "#D9D9D9", color: "#000000" };
 
-// Minimum contrast between the name text (accent) and the name holder
-const CONTRAST_DARK_HOLDER = 7;   // light accent -> darker holder
-const CONTRAST_LIGHT_HOLDER = 4.5; // dark accent -> lighter holder
+// // Minimum contrast between the name text (accent) and the name holder
+// const CONTRAST_DARK_HOLDER = 7;   // light accent -> darker holder
+// const CONTRAST_LIGHT_HOLDER = 4.5; // dark accent -> lighter holder
 
 // Always returns 4 label slots. Also converts old string-only labels.
 export function normalizeLabels(raw: unknown): CardLabel[] {
