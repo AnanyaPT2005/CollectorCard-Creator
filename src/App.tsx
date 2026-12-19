@@ -98,7 +98,13 @@ export default function App() {
                 Download {side} PNG
               </button>
             </div>
-            <CardPreview card={card} collection={previewCollection} side={side} scale={0.6} />
+            <CardPreview
+              card={card}
+              collection={previewCollection}
+              side={side}
+              scale={0.6}
+              onArtChange={patch => setCard(c => ({ ...c, ...patch }))}
+            />
           </div>
         </div>
       )}
