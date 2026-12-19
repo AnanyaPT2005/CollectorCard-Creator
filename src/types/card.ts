@@ -1,24 +1,37 @@
 export type Rarity = 1 | 2 | 3 | 4 | 5; // number of stars
 export type Side = "front" | "back";
 
+export interface CardLabel {
+  text: string;
+  bg: string;     // label holder color
+  color: string;  // label font color
+}
+
+export interface LabelPreset extends CardLabel {
+  id: string;
+}
+
 export interface Card {
   id: string;
   name: string;
   subtitle?: string;
   rarity: Rarity;
-  number?: number;          // top-left card number
+  number?: number;
   collectionId?: string;
   templateId: string;
-  artAssetId?: string;      // main card image
-  artW?: number;            // original image width in px
-  artH?: number;            // original image height in px
-  artZoom?: number;         // 1 = fills the card
-  artX?: number;            // 0-100, horizontal position
-  artY?: number;            // 0-100, vertical position
-  backAssetId?: string;     // back design for this card only
+  accent?: string;          // replaces all #DADADA elements
+  shade?: string;           // description gradient color
+  artAssetId?: string;
+  artW?: number;
+  artH?: number;
+  artZoom?: number;
+  artX?: number;
+  artY?: number;
+  logoAssetId?: string;     // optional logo for this card
+  backAssetId?: string;
   description?: string;
   flavourText?: string;
-  labels?: string[];        // up to 4 free-text labels
+  labels?: CardLabel[];     // up to 4
   artistName?: string;
   creatorName?: string;
   year?: number;
@@ -31,7 +44,7 @@ export interface Collection {
   name: string;
   description?: string;
   logoAssetId?: string;
-  backAssetId?: string;     // default back design for the collection
+  backAssetId?: string;
   createdAt: number;
 }
 

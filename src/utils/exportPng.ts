@@ -53,7 +53,7 @@ export async function renderSidePng(
   try {
     if (side === "front") {
       const artUrl = await urlFor(card.artAssetId);
-      const logoUrl = await urlFor(collection?.logoAssetId);
+      const logoUrl = await urlFor(card.logoAssetId ?? collection?.logoAssetId);
       flushSync(() => root.render(createElement(CardFace, { card, collection, artUrl, logoUrl })));
     } else {
       const backUrl = await urlFor(resolveBackId(card, collection));

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import type { Card, Collection, Side } from "../../types/card";
 import { useAssetUrl } from "../../hooks/useAssetUrl";
 import { artLayout } from "../../utils/artLayout";
@@ -9,17 +9,27 @@ interface Props {
   collection?: Collection;
   scale?: number;
   side?: Side;
-  // If provided, the image can be dragged on the preview to reposition it
+  flippable?: boolean; // renders both faces with a flip animation
   onArtChange?: (patch: { artX: number; artY: number }) => void;
 }
 
 const clamp = (v: number) => Math.min(100, Math.max(0, v));
 
+const face: CSSProperties = {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: 750,
+  height: 1050,
+  backfaceVisibility: "hidden",
+  WebkitBackfaceVisibility: "hidden",
+};
+
 export default function CardPreview({
-  card, collection, scale = 1, side = "front", onArtChange,
+  card, collection, scale = 1, side = "front", flippable = false, onArtChange,
 }: Props) {
   const artUrl = useAssetUrl(card.artAssetId);
-  const logoUrl = useAssetUrl(collection?.logoAssetId);
+  const logoUrl = useAssetUrl(card.logoAssetId ?? collection?.logoAssetId);
   const backUrl = useAssetUrl(card.backAssetId ?? collection?.backAssetId);
 
   const drag = useRef<{ x: number; y: number; ax: number; ay: number } | null>(null);
@@ -35,7 +45,7 @@ export default function CardPreview({
     const d = drag.current;
     if (!d || !onArtChange) return;
     const { ox, oy } = artLayout(card);
-    const dx = (e.clientX - d.x) / scale; // screen px -> card px
+    const dx = (e.clientX - d.x) / scale;
     const dy = (e.clientY - d.y) / scale;
     onArtChange({
       artX: ox > 0 ? clamp(d.ax - (dx / ox) * 100) : d.ax,
@@ -43,9 +53,9 @@ export default function CardPreview({
     });
   }
 
-  function up() {
-    drag.current = null;
-  }
+  const up = () => { drag.current = null; };
+
+  const frontEl = <CardFace card={card} collection={collection} artUrl={artUrl} logoUrl={logoUrl} />;
 
   return (
     <div
@@ -59,9 +69,28 @@ export default function CardPreview({
       onPointerUp={up}
       onPointerCancel={up}
     >
-      <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: 750, height: 1050 }}>
-        {side === "front" ? (
-          <CardFace card={card} collection={collection} artUrl={artUrl} logoUrl={logoUrl} />
+      <div
+        style={{
+          transform: `scale(${scale})`, transformOrigin: "top left",
+          width: 750, height: 1050, perspective: 2500,
+        }}
+      >
+        {flippable ? (
+          <div
+            style={{
+              position: "relative", width: 750, height: 1050,
+              transformStyle: "preserve-3d",
+              transition: "transform 0.7s ease",
+              transform: side === "back" ? "rotateY(180deg)" : "rotateY(0deg)",
+            }}
+          >
+            <div style={face}>{frontEl}</div>
+            <div style={{ ...face, transform: "rotateY(180deg)" }}>
+              <CardBackFace backUrl={backUrl} />
+            </div>
+          </div>
+        ) : side === "front" ? (
+          frontEl
         ) : (
           <CardBackFace backUrl={backUrl} />
         )}

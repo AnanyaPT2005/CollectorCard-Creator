@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import CardPreview from "./components/studio/CardPreview";
-import ElementEditor from "./components/studio/ElementEditor";
+import LeftPanel from "./components/studio/LeftPanel";
+import RightPanel from "./components/studio/RightPanel";
 import MyCollection from "./pages/MyCollection";
 import { newCard, saveCard } from "./db/cardRepo";
 import { getOrCreateCollection } from "./db/collectionRepo";
@@ -55,6 +56,7 @@ export default function App() {
     setCard(c);
     setCollectionName(collections.find(col => col.id === c.collectionId)?.name ?? "");
     setPendingBack(undefined);
+    setSide("front");
     setView("studio");
   }
 
@@ -68,30 +70,26 @@ export default function App() {
 
   return (
     <div style={{ padding: 24 }}>
-      <nav style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
         <button onClick={handleNew}>New card</button>
-        <button onClick={() => setView("gallery")}>My collection</button>
-      </nav>
+        <button onClick={() => setView(view === "gallery" ? "studio" : "gallery")}>
+          {view === "gallery" ? "Back to studio" : "My collection"}
+        </button>
+      </header>
 
       {view === "gallery" ? (
         <MyCollection onEdit={handleEdit} />
       ) : (
-        <div style={{ display: "flex", gap: 32, alignItems: "flex-start" }}>
-          <div>
-            <ElementEditor
-              card={card}
-              onChange={setCard}
-              collections={collections}
-              collectionName={collectionName}
-              onCollectionNameChange={changeCollectionName}
-              onCollectionBackChange={setPendingBack}
-            />
-            <button onClick={handleSave} style={{ width: 320, padding: 8 }}>Save card</button>
-            <div style={{ marginTop: 4 }}>{status}</div>
-          </div>
+        <div style={{ display: "flex", gap: 32, justifyContent: "center", alignItems: "flex-start" }}>
+          <LeftPanel
+            card={card}
+            onChange={setCard}
+            collectionName={collectionName}
+            onCollectionBackChange={setPendingBack}
+          />
 
-          <div>
-            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+          <div style={{ position: "sticky", top: 16 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 8, justifyContent: "center" }}>
               <button onClick={() => setSide("front")} style={{ fontWeight: side === "front" ? "bold" : "normal" }}>Front</button>
               <button onClick={() => setSide("back")} style={{ fontWeight: side === "back" ? "bold" : "normal" }}>Back</button>
               <button onClick={() => downloadPng(card, previewCollection, side)}>
@@ -102,10 +100,21 @@ export default function App() {
               card={card}
               collection={previewCollection}
               side={side}
-              scale={0.6}
+              flippable
+              scale={0.7}
               onArtChange={patch => setCard(c => ({ ...c, ...patch }))}
             />
           </div>
+
+          <RightPanel
+            card={card}
+            onChange={setCard}
+            collections={collections}
+            collectionName={collectionName}
+            onCollectionNameChange={changeCollectionName}
+            onSave={handleSave}
+            status={status}
+          />
         </div>
       )}
     </div>
