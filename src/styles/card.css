@@ -1,15 +1,21 @@
+/* ---------- card base ---------- */
+
 .card {
   position: relative;
   width: 750px;
   height: 1050px;
   box-sizing: border-box;
-  background: #FFFFFF;
+  background: #fff;
   border-radius: 37.5px;
   overflow: hidden;
-  color: #FFFFFF;
-  font-family: 'Inter', sans-serif;
+  color: #fff;
+  font-family: "Inter", sans-serif;
 }
-.card > * { position: absolute; box-sizing: border-box; }
+
+.card > * {
+  position: absolute;
+  box-sizing: border-box;
+}
 
 .card__art {
   inset: 0;
@@ -18,9 +24,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #DADADA;
+  color: #dadada;
   font-size: 28px;
 }
+
 .card__art img {
   position: absolute;
   max-width: none;
@@ -28,24 +35,61 @@
   pointer-events: none;
 }
 
-.card__svg { left: 0; top: 0; pointer-events: none; }
+.card__svg {
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
 
 .card__shade {
-  left: 0; top: 585px; width: 750px; height: 465px;
-  background: linear-gradient(180deg, rgba(217, 217, 217, 0) 0%, rgba(117, 117, 117, 0.4) 15.87%, rgba(65, 63, 63, 0.6) 26.92%, rgba(35, 35, 35, 0.8) 38.94%, #000000 93.27%);
+  left: 0;
+  top: 585px;
+  width: 750px;
+  height: 465px;
+  background: linear-gradient(
+    180deg,
+    rgba(217, 217, 217, 0) 0%,
+    rgba(117, 117, 117, 0.4) 15.87%,
+    rgba(65, 63, 63, 0.6) 26.92%,
+    rgba(35, 35, 35, 0.8) 38.94%,
+    #000 93.27%
+  );
 }
 
 .card__nameholder {
-  left: 30px; top: 580px; width: 690px; height: 89px;
-  background: linear-gradient(90deg, #343434 37.5%, rgba(157, 157, 157, 0) 100%);
+  left: 30px;
+  top: 580px;
+  width: 690px;
+  height: 89px;
+  background: linear-gradient(
+    90deg,
+    #343434 37.5%,
+    rgba(157, 157, 157, 0) 100%
+  );
 }
 
 .card__logo {
-  left: 600px; top: 21px; width: 130px; height: 130px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 20px; line-height: 24px; font-weight: 400; color: #DADADA;
+  left: 600px;
+  top: 21px;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 400;
+  color: #dadada;
 }
-.card__logo img { max-width: 100px; max-height: 100px; object-fit: contain; }
+
+.card__logo img {
+  max-width: 100px;
+  max-height: 100px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* ---------- card back ---------- */
 
 .cardback {
   width: 750px;
@@ -58,12 +102,17 @@
   align-items: center;
   justify-content: center;
   color: #777;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 32px;
 }
-.cardback img { width: 100%; height: 100%; object-fit: cover; }
 
-.card__logo img { filter: drop-shadow(0px 4px 2px rgba(0, 0, 0, 0.4)); }
+.cardback img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- basic finish overlay ---------- */
 
 .card-finish-overlay {
   position: absolute;
@@ -75,285 +124,51 @@
   opacity: var(--finish-opacity);
   mix-blend-mode: screen;
   background:
-    radial-gradient(ellipse at var(--shine-x) var(--shine-y), rgba(255,255,255,.75), transparent 35%),
-    linear-gradient(125deg, transparent 20%, rgba(255,255,255,.3) 45%, transparent 65%);
+    radial-gradient(
+      ellipse at var(--shine-x) var(--shine-y),
+      rgba(255, 255, 255, 0.75),
+      transparent 35%
+    ),
+    linear-gradient(
+      125deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.3) 45%,
+      transparent 65%
+    );
 }
 
 .card-finish-overlay.holographic {
   background:
-    radial-gradient(ellipse at var(--shine-x) var(--shine-y), rgba(255,255,255,.7), transparent 35%),
-    repeating-linear-gradient(115deg, rgba(255,80,180,.12) 0%, rgba(80,220,255,.16) 15%, rgba(190,120,255,.13) 30%, rgba(255,230,120,.12) 45%);
+    radial-gradient(
+      ellipse at var(--shine-x) var(--shine-y),
+      rgba(255, 255, 255, 0.7),
+      transparent 35%
+    ),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 80, 180, 0.12) 0%,
+      rgba(80, 220, 255, 0.16) 15%,
+      rgba(190, 120, 255, 0.13) 30%,
+      rgba(255, 230, 120, 0.12) 45%
+    );
 }
 
 .card-finish-overlay.metallic {
   background:
-    linear-gradient(115deg, transparent 15%, rgba(255,255,255,.65) 45%, transparent 65%),
-    radial-gradient(ellipse at var(--shine-x) var(--shine-y), var(--finish-color), transparent 55%);
-}
-
-
-.card-holo-stage {
-  transform-style: preserve-3d;
-  transform: rotateX(var(--htg-ry, 0deg))
-    rotateY(var(--htg-rx, 0deg));
-  will-change: transform;
-}
-
-.card-holo-overlay {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 37.5px;
-  pointer-events: none;
-}
-
-.card-holo-glare {
-  position: absolute;
-  inset: 0;
-  background: conic-gradient(
-    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
-    rgba(98, 230, 255, 0.5),
-    rgba(255, 138, 225, 0.45),
-    rgba(255, 233, 92, 0.4),
-    rgba(177, 140, 255, 0.45),
-    rgba(125, 255, 196, 0.4),
-    rgba(98, 230, 255, 0.5)
-  );
-  mix-blend-mode: screen;
-  opacity: 0.62;
-  filter: blur(6px);
-}
-
-.card-holo-foil {
-  position: absolute;
-  inset: -30%;
-  background: repeating-linear-gradient(
-    104deg,
-    rgba(255, 255, 255, 0.09) 0px,
-    rgba(255, 255, 255, 0.09) 1px,
-    transparent 1px,
-    transparent 3px,
-    rgba(255, 255, 255, 0.043) 3px,
-    rgba(255, 255, 255, 0.043) 4px,
-    transparent 4px,
-    transparent 7px
-  );
-  mix-blend-mode: color-dodge;
-  transform: translate(
-    var(--htg-fx, 0px),
-    var(--htg-fy, 0px)
-  );
-}
-
-
-/* Holographic finish: deliberately subtle */
-.card-holo-overlay {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 37.5px;
-  pointer-events: none;
-  z-index: 20;
-}
-
-.card-holo-glare {
-  position: absolute;
-  inset: 0;
-  background: conic-gradient(
-    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
-    rgba(98, 230, 255, 0.35),
-    rgba(255, 138, 225, 0.3),
-    rgba(255, 233, 92, 0.25),
-    rgba(177, 140, 255, 0.3),
-    rgba(125, 255, 196, 0.25),
-    rgba(98, 230, 255, 0.35)
-  );
-  mix-blend-mode: soft-light;
-  opacity: calc(var(--finish-intensity, 25) * 0.003);
-  filter: blur(8px);
-}
-
-.card-holo-glare:not(.rainbow) {
-  background: radial-gradient(
-    ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
-    color-mix(in srgb, var(--holo-color) 65%, transparent),
-    transparent 65%
-  );
-}
-
-.card-holo-foil {
-  position: absolute;
-  inset: -30%;
-  background: repeating-linear-gradient(
-    104deg,
-    rgba(255, 255, 255, 0.07) 0px,
-    rgba(255, 255, 255, 0.07) 1px,
-    transparent 1px,
-    transparent 4px
-  );
-  mix-blend-mode: soft-light;
-  opacity: calc(var(--finish-intensity, 25) * 0.0025);
-  transform: translate(var(--htg-fx, 0px), var(--htg-fy, 0px));
-}
-
-/* Metallic card text */
-.card__metallic-text {
-  z-index: 31;
-  background: linear-gradient(
-    110deg,
-    var(--metallic-color) 0%,
-    #ffffff 38%,
-    var(--metallic-color) 52%,
-    #ffffff 68%,
-    var(--metallic-color) 100%
-  );
-  background-size: 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
-  text-shadow: none !important;
-}
-
-/* Metallic border stays above holographic surface */
-.card--metallic .card__frame {
-  position: absolute;
-  z-index: 31;
-  pointer-events: none;
-}
-
-
-/* Holographic stage */
-.card-holo-stage {
-  transform-style: preserve-3d;
-  transform: rotateX(var(--htg-ry, 0deg))
-    rotateY(var(--htg-rx, 0deg));
-  will-change: transform;
-}
-
-/* Holographic overlay */
-.card-holo-overlay {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 37.5px;
-  pointer-events: none;
-  z-index: 20;
-}
-
-.card-holo-glare {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
-    color-mix(in srgb, var(--holo-color) 55%, transparent),
-    transparent 65%
-  );
-  mix-blend-mode: soft-light;
-  opacity: calc(var(--finish-intensity, 25) * 0.003);
-  filter: blur(8px);
-}
-
-.card-holo-glare.rainbow {
-  background: conic-gradient(
-    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
-    rgba(98, 230, 255, 0.35),
-    rgba(255, 138, 225, 0.3),
-    rgba(255, 233, 92, 0.25),
-    rgba(177, 140, 255, 0.3),
-    rgba(125, 255, 196, 0.25),
-    rgba(98, 230, 255, 0.35)
-  );
-}
-
-.card-holo-foil {
-  position: absolute;
-  inset: -30%;
-  background: repeating-linear-gradient(
-    104deg,
-    rgba(255, 255, 255, 0.07) 0px,
-    rgba(255, 255, 255, 0.07) 1px,
-    transparent 1px,
-    transparent 4px
-  );
-  mix-blend-mode: soft-light;
-  opacity: calc(var(--finish-intensity, 25) * 0.0025);
-  transform: translate(
-    var(--htg-fx, 0px),
-    var(--htg-fy, 0px)
-  );
-}
-
-/* Metallic text */
-.card__metallic-text,
-.card__metallic-text * {
-  background-image: linear-gradient(
-    110deg,
-    var(--metallic-color) 0%,
-    #ffffff 38%,
-    var(--metallic-color) 52%,
-    #ffffff 68%,
-    var(--metallic-color) 100%
-  );
-  background-size: 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
-  text-shadow: none !important;
-  position: relative;
-  z-index: 31;
-}
-
-/* Metallic frame stays above holographic surface */
-.card__frame {
-  pointer-events: none;
-}
-
-.card__metallic-text,
-.card__metallic-text * {
-  background-image:
-    repeating-linear-gradient(
-      115deg,
-      rgba(255,255,255,.12) 0px,
-      rgba(255,255,255,.12) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
     linear-gradient(
-      var(--metal-angle, 110deg),
-      var(--metallic-color) 0%,
-      #ffffff 25%,
-      #8996a9 42%,
-      #ffffff 55%,
-      var(--metallic-color) 75%
+      115deg,
+      transparent 15%,
+      rgba(255, 255, 255, 0.65) 45%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at var(--shine-x) var(--shine-y),
+      var(--finish-color),
+      transparent 55%
     );
-
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
-  text-shadow: none !important;
 }
 
-.card-holo-foil {
-  position: absolute;
-  inset: -30%;
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255,255,255,.15) 0px,
-    rgba(255,255,255,.15) 1px,
-    transparent 1px,
-    transparent 4px,
-    rgba(255,255,255,.07) 4px,
-    rgba(255,255,255,.07) 5px,
-    transparent 5px,
-    transparent 8px
-  );
-  mix-blend-mode: soft-light;
-  opacity: calc(var(--finish-intensity, 25) * .004);
-  transform: translate(var(--htg-fx, 0px), var(--htg-fy, 0px));
-}
+/* ---------- holographic finish ---------- */
 
 .card-holo-stage {
   transform-style: preserve-3d;
@@ -378,19 +193,25 @@
   background:
     radial-gradient(
       ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
-      rgba(255,255,255,.85),
-      transparent 42%
-    ),
-    linear-gradient(
-      115deg,
-      transparent 15%,
-      var(--holo-color) 45%,
-      rgba(255,255,255,.65) 55%,
-      transparent 75%
+      rgba(255, 255, 255, 0.85),
+      var(--holo-color, #a9dfff) 20%,
+      transparent 55%
     );
   mix-blend-mode: color-dodge;
-  opacity: calc(var(--finish-intensity, 65) / 100);
-  transition: opacity .2s ease;
+  opacity: calc(var(--finish-intensity, 75) / 100);
+  transition: opacity 0.2s ease;
+}
+
+.card-holo-glare.rainbow {
+  background: conic-gradient(
+    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
+    #ff70c8,
+    #72e5ff,
+    #fff,
+    #c18cff,
+    #ffdb78,
+    #ff70c8
+  );
 }
 
 .card-holo-foil {
@@ -398,59 +219,46 @@
   inset: -30%;
   background: repeating-linear-gradient(
     115deg,
-    rgba(255,255,255,.24) 0px,
-    rgba(255,255,255,.24) 1px,
+    rgba(255, 255, 255, 0.24) 0px,
+    rgba(255, 255, 255, 0.24) 1px,
     transparent 1px,
     transparent 4px,
-    rgba(255,255,255,.12) 4px,
-    rgba(255,255,255,.12) 5px,
+    rgba(255, 255, 255, 0.12) 4px,
+    rgba(255, 255, 255, 0.12) 5px,
     transparent 5px,
     transparent 8px
   );
   mix-blend-mode: overlay;
-  opacity: calc(var(--finish-intensity, 65) / 150);
-  transform:
-    translate(var(--htg-fx, 0px), var(--htg-fy, 0px));
-}
-
-.card__metallic-text {
-  background: linear-gradient(
-    var(--metal-angle, 110deg),
-    var(--metallic-color) 0%,
-    #ffffff 25%,
-    #8290a4 42%,
-    #ffffff 55%,
-    var(--metallic-color) 75%
+  opacity: calc(var(--finish-intensity, 75) / 150);
+  transform: translate(
+    var(--htg-fx, 0px),
+    var(--htg-fy, 0px)
   );
-  background-size: 250% 100%;
-  background-position: var(--htg-mx, 50%) center;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
 }
 
-.card__metallic-border {
-  stroke: url(#metallic-gradient);
-}
+/* ---------- metallic finish ---------- */
 
-.card__metallic-text {
+.card__metallic-text,
+.card__metallic-text * {
+  position: relative;
+  z-index: 31;
+
   background-image:
     repeating-linear-gradient(
       115deg,
-      rgba(255,255,255,.12) 0px,
-      rgba(255,255,255,.12) 1px,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
       transparent 1px,
       transparent 3px
     ),
     linear-gradient(
       var(--metal-angle, 110deg),
       var(--metallic-color, #c6d1df) 0%,
-      #ffffff 22%,
+      #fff 22%,
       #8794a7 38%,
-      #ffffff 50%,
+      #fff 50%,
       var(--metallic-color, #c6d1df) 72%,
-      #ffffff 88%,
+      #fff 88%,
       var(--metallic-color, #c6d1df) 100%
     );
 
@@ -460,107 +268,36 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-
   color: transparent !important;
   text-shadow: none !important;
 }
 
-/* Metallic text */
-.card__metallic-text {
-  z-index: 32;
-
-  background-image: linear-gradient(
-    var(--metal-angle, 110deg),
-    var(--metallic-color, #c6d1df) 0%,
-    #ffffff 22%,
-    #8290a4 40%,
-    #ffffff 55%,
-    var(--metallic-color, #c6d1df) 75%,
-    #ffffff 90%
-  );
-
-  background-size: 250% 100%;
-  background-position: var(--htg-mx, 50%) center;
-
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
-  text-shadow: none !important;
-}
-
-/* Rainbow metallic text */
-.card__metallic-text.rainbow {
+.card__metallic-text.rainbow,
+.card__metallic-text.rainbow * {
   background-image: linear-gradient(
     var(--metal-angle, 110deg),
     #ff70c8,
     #72e5ff,
-    #ffffff,
+    #fff,
     #c18cff,
     #ffdb78,
     #ff70c8
   );
+  background-size: 250% 100%;
+  background-position: var(--htg-mx, 50%) center;
 }
 
-/* Holographic surface */
-.card-holo-stage {
-  transform-style: preserve-3d;
-  transform:
-    rotateX(var(--htg-ry, 0deg))
-    rotateY(var(--htg-rx, 0deg));
-  will-change: transform;
+.card__metallic-border {
+  stroke: url(#metallic-gradient);
 }
 
-.card-holo-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  overflow: hidden;
-  border-radius: 37.5px;
+/* Keep the card frame visible above the holographic overlay */
+.card__frame {
   pointer-events: none;
 }
 
-.card-holo-glare {
+.card--metallic .card__frame {
   position: absolute;
-  inset: -20%;
-  background: radial-gradient(
-    ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
-    rgba(255,255,255,.9),
-    var(--holo-color, #a9dfff) 20%,
-    transparent 55%
-  );
-  mix-blend-mode: color-dodge;
-  opacity: calc(var(--finish-intensity, 75) / 100);
-}
-
-.card-holo-glare.rainbow {
-  background: conic-gradient(
-    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
-    #ff70c8,
-    #72e5ff,
-    #ffffff,
-    #c18cff,
-    #ffdb78,
-    #ff70c8
-  );
-}
-
-.card-holo-foil {
-  position: absolute;
-  inset: -30%;
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255,255,255,.24) 0px,
-    rgba(255,255,255,.24) 1px,
-    transparent 1px,
-    transparent 4px,
-    rgba(255,255,255,.12) 4px,
-    rgba(255,255,255,.12) 5px,
-    transparent 5px,
-    transparent 8px
-  );
-  mix-blend-mode: overlay;
-  opacity: calc(var(--finish-intensity, 75) / 100);
-  transform:
-    translate(var(--htg-fx, 0px), var(--htg-fy, 0px));
+  z-index: 31;
+  pointer-events: none;
 }
