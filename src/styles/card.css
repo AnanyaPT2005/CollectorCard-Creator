@@ -464,3 +464,103 @@
   color: transparent !important;
   text-shadow: none !important;
 }
+
+/* Metallic text */
+.card__metallic-text {
+  z-index: 32;
+
+  background-image: linear-gradient(
+    var(--metal-angle, 110deg),
+    var(--metallic-color, #c6d1df) 0%,
+    #ffffff 22%,
+    #8290a4 40%,
+    #ffffff 55%,
+    var(--metallic-color, #c6d1df) 75%,
+    #ffffff 90%
+  );
+
+  background-size: 250% 100%;
+  background-position: var(--htg-mx, 50%) center;
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* Rainbow metallic text */
+.card__metallic-text.rainbow {
+  background-image: linear-gradient(
+    var(--metal-angle, 110deg),
+    #ff70c8,
+    #72e5ff,
+    #ffffff,
+    #c18cff,
+    #ffdb78,
+    #ff70c8
+  );
+}
+
+/* Holographic surface */
+.card-holo-stage {
+  transform-style: preserve-3d;
+  transform:
+    rotateX(var(--htg-ry, 0deg))
+    rotateY(var(--htg-rx, 0deg));
+  will-change: transform;
+}
+
+.card-holo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  border-radius: 37.5px;
+  pointer-events: none;
+}
+
+.card-holo-glare {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse at var(--htg-mx, 70%) var(--htg-my, 25%),
+    rgba(255,255,255,.9),
+    var(--holo-color, #a9dfff) 20%,
+    transparent 55%
+  );
+  mix-blend-mode: color-dodge;
+  opacity: calc(var(--finish-intensity, 75) / 100);
+}
+
+.card-holo-glare.rainbow {
+  background: conic-gradient(
+    from 0deg at var(--htg-mx, 70%) var(--htg-my, 25%),
+    #ff70c8,
+    #72e5ff,
+    #ffffff,
+    #c18cff,
+    #ffdb78,
+    #ff70c8
+  );
+}
+
+.card-holo-foil {
+  position: absolute;
+  inset: -30%;
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255,255,255,.24) 0px,
+    rgba(255,255,255,.24) 1px,
+    transparent 1px,
+    transparent 4px,
+    rgba(255,255,255,.12) 4px,
+    rgba(255,255,255,.12) 5px,
+    transparent 5px,
+    transparent 8px
+  );
+  mix-blend-mode: overlay;
+  opacity: calc(var(--finish-intensity, 75) / 100);
+  transform:
+    translate(var(--htg-fx, 0px), var(--htg-fy, 0px));
+}

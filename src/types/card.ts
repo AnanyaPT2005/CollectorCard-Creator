@@ -13,9 +13,25 @@ export interface LabelPreset extends CardLabel {
 
 
 export type FinishStyle = "holographic" | "metallic";
-export type FinishTarget = "border" | "logo" | "text" | "surface";
-export type FinishColorMode = "rainbow" | "dominant" | "manual";
 
+export type FinishTarget =
+  | "border"
+  | "logo"
+  | "text"
+  | "surface";
+
+export type MetallicTarget =
+  | "border"
+  | "text"
+  | "stars"
+  | "description"
+  | "stats";
+
+export type FinishColorMode =
+  | "rainbow"
+  | "accent"
+  | "manual"
+  | "dominant"; // Legacy compatibility
 
 export interface CardFinish {
   enabled?: boolean;
@@ -23,17 +39,27 @@ export interface CardFinish {
   style?: FinishStyle; // Legacy compatibility
 
   targets: FinishTarget[];
-  colorMode: FinishColorMode;
 
-  // Legacy intensity
-  intensity: number;
+  // Separate color modes
+  holoColorMode?: FinishColorMode;
+  metallicColorMode?: FinishColorMode;
 
-  // Independent finish settings
+  // Separate colors
   holoColor?: string;
   metallicColor?: string;
+
+  // Separate intensity
   holoIntensity?: number;
+
+  // Metallic element selection
+  metallicTargets?: MetallicTarget[];
+
+  // Legacy properties
+  colorMode?: FinishColorMode;
+  intensity: number;
   customColor?: string;
 }
+
 
 
 

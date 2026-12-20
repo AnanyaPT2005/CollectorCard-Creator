@@ -79,7 +79,7 @@ const [metallicAngle, setMetallicAngle] = useState(110);
   const gesture = useRef<Gesture>(null);
 
   // Finish configuration: supports both effects simultaneously.
-  const finish = card.finish;
+const finish = card.finish;
 
 const selectedStyles =
   finish?.styles ??
@@ -89,11 +89,29 @@ const holographic = selectedStyles.includes("holographic");
 const metallic = selectedStyles.includes("metallic");
 const hasFinish = holographic || metallic;
 
-const holoColor = finish?.holoColor ?? "#a9dfff";
-const metallicColor = finish?.metallicColor ?? "#c6d1df";
+const holoColorMode =
+  finish?.holoColorMode ?? finish?.colorMode ?? "rainbow";
+
+const metallicColorMode =
+  finish?.metallicColorMode ?? "accent";
+
+const holoColor =
+  holoColorMode === "manual"
+    ? finish?.holoColor ?? "#a9dfff"
+    : card.accent ?? "#a9dfff";
+
+const metallicColor =
+  metallicColorMode === "manual"
+    ? finish?.metallicColor ?? "#c6d1df"
+    : card.accent ?? "#c6d1df";
+
+const metallicRainbow = metallicColorMode === "rainbow";
+
+const metallicTargets =
+  finish?.metallicTargets ?? ["border", "text"];
 
 const holoIntensity =
-  finish?.holoIntensity ?? finish?.intensity ?? 65;
+  finish?.holoIntensity ?? finish?.intensity ?? 75;
 
 const finishVars = {
   "--finish-intensity": holoIntensity,
@@ -331,15 +349,24 @@ setMetallicAngle(angle);
   metallic={metallic}
   metallicColor={metallicColor}
   metallicAngle={metallicAngle}
+  metallicRainbow={metallicRainbow}
+  metallicTargets={metallicTargets}
 />
 
       {holographic && (
   <div
     className="card-holo-overlay"
     aria-hidden="true"
-    style={finishVars}
+    style={{
+      "--finish-intensity": holoIntensity,
+      "--holo-color": holoColor,
+    } as CSSProperties}
   >
-    <span className="card-holo-glare" />
+    <span
+      className={`card-holo-glare ${
+        holoColorMode === "rainbow" ? "rainbow" : ""
+      }`}
+    />
     <span className="card-holo-foil" />
   </div>
 )}

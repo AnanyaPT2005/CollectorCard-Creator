@@ -1,6 +1,11 @@
 
 import type { CSSProperties } from "react";
-import type { Card, Collection } from "../../types/card";
+import type {
+  Card,
+  Collection,
+  MetallicTarget,
+} from "../../types/card";
+
 import { artLayout } from "../../utils/artLayout";
 import {
   DEFAULT_ACCENT,
@@ -10,7 +15,9 @@ import {
   resolveShade,
   shadeGradient,
 } from "../../utils/cardStyle";
+
 import FitText from "./FitText";
+
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/400-italic.css";
@@ -34,16 +41,26 @@ interface FaceProps {
   collection?: Collection;
   artUrl?: string;
   logoUrl?: string;
+
   metallic?: boolean;
   metallicColor?: string;
   metallicAngle?: number;
+  metallicRainbow?: boolean;
+  metallicTargets?: MetallicTarget[];
 }
 
-function sparkle(cx: number, cy: number, w: number, h: number, k = 0.16) {
+function sparkle(
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  k = 0.16
+) {
   const t = [cx, cy - h / 2];
   const r = [cx + w / 2, cy];
   const b = [cx, cy + h / 2];
   const l = [cx - w / 2, cy];
+
   const dx = w * k;
   const dy = h * k;
 
@@ -53,6 +70,41 @@ function sparkle(cx: number, cy: number, w: number, h: number, k = 0.16) {
   );
 }
 
+// Metallic gradient stops
+function MetallicStops({
+  color,
+  rainbow,
+}: {
+  color: string;
+  rainbow: boolean;
+}) {
+  if (rainbow) {
+    return (
+      <>
+        <stop offset="0%" stopColor="#ff70c8" />
+        <stop offset="20%" stopColor="#72e5ff" />
+        <stop offset="40%" stopColor="#ffffff" />
+        <stop offset="60%" stopColor="#c18cff" />
+        <stop offset="80%" stopColor="#ffdb78" />
+        <stop offset="100%" stopColor="#ff70c8" />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <stop offset="0%" stopColor={color} />
+      <stop offset="20%" stopColor="#ffffff" />
+      <stop offset="38%" stopColor={color} />
+      <stop offset="50%" stopColor="#ffffff" />
+      <stop offset="65%" stopColor="#8290a4" />
+      <stop offset="82%" stopColor="#ffffff" />
+      <stop offset="100%" stopColor={color} />
+    </>
+  );
+}
+
+// Card frame
 function Frame({
   uid,
   accent,
@@ -60,6 +112,7 @@ function Frame({
   metallic = false,
   metallicColor = "#c6d1df",
   metallicAngle = 110,
+  metallicRainbow = false,
 }: {
   uid: string;
   accent: string;
@@ -67,29 +120,31 @@ function Frame({
   metallic?: boolean;
   metallicColor?: string;
   metallicAngle?: number;
+  metallicRainbow?: boolean;
 }) {
-  
   const frameStroke = metallic
     ? `url(#${uid}-metallic)`
     : accent;
+
   const shadow = (id: string, dx: number) => (
-  <filter
-    id={`${uid}-${id}`}
-    filterUnits="userSpaceOnUse"
-    x="0"
-    y="0"
-    width="750"
-    height="1050"
-  >
-    <feDropShadow
-      dx={dx}
-      dy={4}
-      stdDeviation={1}
-      floodColor="#000000"
-      floodOpacity={SHADOW_OPACITY}
-    />
-  </filter>
-);
+    <filter
+      id={`${uid}-${id}`}
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="750"
+      height="1050"
+    >
+      <feDropShadow
+        dx={dx}
+        dy={4}
+        stdDeviation={1}
+        floodColor="#000000"
+        floodOpacity={SHADOW_OPACITY}
+      />
+    </filter>
+  );
+
   return (
     <svg
       className="card__svg card__frame"
@@ -105,21 +160,18 @@ function Frame({
     >
       <defs>
         <linearGradient
-  id={`${uid}-metallic`}
-  x1="0%"
-  y1="0%"
-  x2="100%"
-  y2="0%"
-  gradientTransform={`rotate(${metallicAngle} 0.5 0.5)`}
->
-  <stop offset="0%" stopColor={metallicColor} />
-  <stop offset="20%" stopColor="#ffffff" />
-  <stop offset="38%" stopColor={metallicColor} />
-  <stop offset="50%" stopColor="#ffffff" />
-  <stop offset="65%" stopColor="#8290a4" />
-  <stop offset="82%" stopColor="#ffffff" />
-  <stop offset="100%" stopColor={metallicColor} />
-</linearGradient>
+          id={`${uid}-metallic`}
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="0%"
+          gradientTransform={`rotate(${metallicAngle} 0.5 0.5)`}
+        >
+          <MetallicStops
+            color={metallicColor}
+            rainbow={metallicRainbow}
+          />
+        </linearGradient>
 
         <mask
           id={`${uid}-frame`}
@@ -131,9 +183,17 @@ function Frame({
         >
           <rect width="750" height="1050" fill="white" />
           <rect x="16" y="21" width="130" height="130" fill="black" />
+
           {hasLogo && (
-            <rect x="600" y="21" width="130" height="130" fill="black" />
+            <rect
+              x="600"
+              y="21"
+              width="130"
+              height="130"
+              fill="black"
+            />
           )}
+
           <rect x="347" y="968" width="56" height="24" fill="black" />
         </mask>
 
@@ -173,27 +233,6 @@ function Frame({
   );
 }
 
-function shadow(id: string, dx: number) {
-  return (
-    <filter
-      id={id}
-      filterUnits="userSpaceOnUse"
-      x="0"
-      y="0"
-      width="750"
-      height="1050"
-    >
-      <feDropShadow
-        dx={dx}
-        dy={4}
-        stdDeviation={1}
-        floodColor="#000000"
-        floodOpacity={SHADOW_OPACITY}
-      />
-    </filter>
-  );
-}
-
 // Label tabs
 const TAB_X = [34, 153, 296, 439];
 const TAB_W = [139, 164, 164, 164];
@@ -207,11 +246,22 @@ const tabPath = (i: number) => {
   return `M${x},${TAB_Y} H${x + w - TAB_H} A${TAB_H},${TAB_H} 0 0 1 ${x + w},${TAB_Y + TAB_H} H${x} Z`;
 };
 
-function Tabs({ uid, colors }: { uid: string; colors: string[] }) {
+function Tabs({
+  uid,
+  colors,
+}: {
+  uid: string;
+  colors: string[];
+}) {
   const idx = colors.map((_, i) => i);
 
   return (
-    <svg className="card__svg" width="750" height="1050" viewBox="0 0 750 1050">
+    <svg
+      className="card__svg"
+      width="750"
+      height="1050"
+      viewBox="0 0 750 1050"
+    >
       <defs>
         {idx.slice(1).map(k => (
           <mask
@@ -247,14 +297,64 @@ function Tabs({ uid, colors }: { uid: string; colors: string[] }) {
   );
 }
 
-function Stars({ count, accent }: { count: number; accent: string }) {
+// Rarity stars
+function Stars({
+  uid,
+  count,
+  accent,
+  metallic = false,
+  metallicColor = "#c6d1df",
+  metallicRainbow = false,
+  metallicAngle = 110,
+}: {
+  uid: string;
+  count: number;
+  accent: string;
+  metallic?: boolean;
+  metallicColor?: string;
+  metallicRainbow?: boolean;
+  metallicAngle?: number;
+}) {
   return (
-    <svg className="card__svg" width="750" height="1050" viewBox="0 0 750 1050">
+    <svg
+      className="card__svg"
+      width="750"
+      height="1050"
+      viewBox="0 0 750 1050"
+    >
+      {metallic && (
+        <defs>
+          <linearGradient
+            id={`${uid}-star-metallic`}
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="0%"
+            gradientTransform={`rotate(${metallicAngle} 0.5 0.5)`}
+          >
+            <MetallicStops
+              color={metallicColor}
+              rainbow={metallicRainbow}
+            />
+          </linearGradient>
+        </defs>
+      )}
+
       {Array.from({ length: count }, (_, i) => (
         <path
           key={i}
-          d={sparkle(674 - 48 * (count - 1 - i), 627, 36, 54, 0.14)}
-          fill={accent}
+          d={sparkle(
+            674 - 48 * (count - 1 - i),
+            627,
+            36,
+            54,
+            0.14
+          )}
+          fill={
+            metallic
+              ? `url(#${uid}-star-metallic)`
+              : accent
+          }
         />
       ))}
     </svg>
@@ -266,8 +366,10 @@ export function CardFace({
   artUrl,
   logoUrl,
   metallic = false,
-  metallicColor = "#a9dfff",
+  metallicColor = "#c6d1df",
   metallicAngle = 110,
+  metallicRainbow = false,
+  metallicTargets = ["border", "text"],
 }: FaceProps) {
   const accent = card.accent ?? DEFAULT_ACCENT;
   const shade = resolveShade(card.shade, accent);
@@ -275,18 +377,51 @@ export function CardFace({
   const descColor = card.descColor ?? "#FFFFFF";
   const starColor = card.starColor ?? accent;
   const nameBg = resolveNameBg(card.nameBg, accent, textColor);
+
   const uid = "c" + card.id.replace(/[^a-zA-Z0-9]/g, "");
   const hasLogo = !!logoUrl;
 
-  const labels = normalizeLabels(card.labels).filter(l => l.text.trim());
+  const labels = normalizeLabels(card.labels).filter(
+    l => l.text.trim()
+  );
+
   const art = artLayout(card);
+
   const creator = [
     card.creatorName,
     card.year ? `@${card.year}` : "",
   ].filter(Boolean).join(" ");
-  const descKey = `${card.description ?? ""}|${card.flavourText ?? ""}`;
 
-  const metallicText = metallic ? "card__metallic-text" : undefined;
+  const descKey =
+    `${card.description ?? ""}|${card.flavourText ?? ""}`;
+
+  // Independent metallic targets
+  const metallicBorder =
+    metallic && metallicTargets.includes("border");
+
+  const metallicTextEnabled =
+    metallic && metallicTargets.includes("text");
+
+  const metallicStars =
+    metallic && metallicTargets.includes("stars");
+
+  const metallicDescription =
+    metallic && metallicTargets.includes("description");
+
+  const metallicStats =
+    metallic && metallicTargets.includes("stats");
+
+  const metallicText = metallicTextEnabled
+    ? `card__metallic-text ${metallicRainbow ? "rainbow" : ""}`
+    : undefined;
+
+  const metallicDescriptionClass = metallicDescription
+    ? `card__metallic-text ${metallicRainbow ? "rainbow" : ""}`
+    : undefined;
+
+  const metallicStatsClass = metallicStats
+    ? `card__metallic-text ${metallicRainbow ? "rainbow" : ""}`
+    : undefined;
 
   return (
     <div
@@ -328,16 +463,28 @@ export function CardFace({
         uid={uid}
         accent={accent}
         hasLogo={hasLogo}
-        metallic={metallic}
+        metallic={metallicBorder}
         metallicColor={metallicColor}
         metallicAngle={metallicAngle}
+        metallicRainbow={metallicRainbow}
       />
 
       {labels.length > 0 && (
-        <Tabs uid={uid} colors={labels.map(l => l.bg)} />
+        <Tabs
+          uid={uid}
+          colors={labels.map(l => l.bg)}
+        />
       )}
 
-      <Stars count={card.rarity} accent={starColor} />
+      <Stars
+        uid={uid}
+        count={card.rarity}
+        accent={starColor}
+        metallic={metallicStars}
+        metallicColor={metallicColor}
+        metallicRainbow={metallicRainbow}
+        metallicAngle={metallicAngle}
+      />
 
       {hasLogo && (
         <div className="card__logo">
@@ -345,6 +492,7 @@ export function CardFace({
         </div>
       )}
 
+      {/* Card number */}
       {card.number != null && (
         <FitText
           className={metallicText}
@@ -366,10 +514,13 @@ export function CardFace({
         </FitText>
       )}
 
+      {/* Labels */}
       {labels.map((l, i) => {
-        const start = i === 0
-          ? TAB_X[0] + 8
-          : TAB_X[i - 1] + TAB_W[i - 1] + 4;
+        const start =
+          i === 0
+            ? TAB_X[0] + 8
+            : TAB_X[i - 1] + TAB_W[i - 1] + 4;
+
         const end = TAB_X[i] + TAB_W[i] - 14;
 
         return (
@@ -394,6 +545,7 @@ export function CardFace({
         );
       })}
 
+      {/* Card name */}
       <FitText
         className={metallicText}
         deps={card.name}
@@ -413,6 +565,7 @@ export function CardFace({
         {card.name}
       </FitText>
 
+      {/* Subtitle */}
       {card.subtitle && (
         <FitText
           className={metallicText}
@@ -435,11 +588,12 @@ export function CardFace({
         </FitText>
       )}
 
+      {/* HP and ATK */}
       {(card.hp != null || card.attack != null) && (
         <>
           {card.hp != null && (
             <FitText
-              className={metallicText}
+              className={metallicStatsClass}
               deps={String(card.hp)}
               left={72}
               top={678}
@@ -460,7 +614,7 @@ export function CardFace({
 
           {card.attack != null && (
             <FitText
-              className={metallicText}
+              className={metallicStatsClass}
               deps={String(card.attack)}
               left={418}
               top={678}
@@ -481,9 +635,10 @@ export function CardFace({
         </>
       )}
 
+      {/* Description and flavour text */}
       {(card.description || card.flavourText) && (
         <FitText
-          className={metallicText}
+          className={metallicDescriptionClass}
           deps={descKey}
           left={72}
           top={card.hp != null || card.attack != null ? 730 : 707}
@@ -499,7 +654,10 @@ export function CardFace({
             textShadow: SHADOW_TEXT,
           }}
         >
-          {card.description && <div>{card.description}</div>}
+          {card.description && (
+            <div>{card.description}</div>
+          )}
+
           {card.flavourText && (
             <div
               style={{
@@ -513,6 +671,7 @@ export function CardFace({
         </FitText>
       )}
 
+      {/* Creator */}
       {creator && (
         <FitText
           className={metallicText}
@@ -533,6 +692,7 @@ export function CardFace({
         </FitText>
       )}
 
+      {/* Artist */}
       {card.artistName && (
         <FitText
           className={metallicText}
@@ -556,10 +716,18 @@ export function CardFace({
   );
 }
 
-export function CardBackFace({ backUrl }: { backUrl?: string }) {
+export function CardBackFace({
+  backUrl,
+}: {
+  backUrl?: string;
+}) {
   return (
     <div className="cardback">
-      {backUrl ? <img src={backUrl} alt="" /> : <span>No back design</span>}
+      {backUrl ? (
+        <img src={backUrl} alt="" />
+      ) : (
+        <span>No back design</span>
+      )}
     </div>
   );
 }
