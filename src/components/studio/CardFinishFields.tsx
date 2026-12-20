@@ -3,7 +3,6 @@ import type {
   Card,
   CardFinish,
   FinishStyle,
-  FinishColorMode,
 } from "../../types/card";
 
 interface Props {
@@ -13,15 +12,21 @@ interface Props {
 
 const DEFAULT_FINISH: CardFinish = {
   enabled: true,
+  styles: ["holographic"],
   style: "holographic",
-  targets: ["surface"],
+  targets: ["surface", "border", "text"],
   colorMode: "rainbow",
-  intensity: 25,
-  customColor: "#a9dfff",
+  intensity: 65,
+  holoIntensity: 65,
+  holoColor: "#a9dfff",
+  metallicColor: "#c6d1df",
 };
 
 export default function CardFinishFields({ card, set }: Props) {
   const finish = { ...DEFAULT_FINISH, ...card.finish };
+
+  const selectedStyles: FinishStyle[] =
+    finish.styles ?? (finish.style ? [finish.style] : []);
 
   function update(patch: Partial<CardFinish>) {
     set({
@@ -33,63 +38,85 @@ export default function CardFinishFields({ card, set }: Props) {
     });
   }
 
-  function changeStyle(style: FinishStyle) {
+  function toggleStyle(style: FinishStyle, checked: boolean) {
+    const styles = checked
+      ? [...selectedStyles, style]
+      : selectedStyles.filter(item => item !== style);
+
     update({
-      style,
-      targets: style === "metallic" ? ["border", "text"] : ["surface"],
+      styles,
+      style: styles[0],
     });
   }
 
   return (
     <div>
       <div className="field">
-        <label>Finish style</label>
-        <select
-          value={finish.style}
-          onChange={e => changeStyle(e.target.value as FinishStyle)}
-        >
-          <option value="holographic">Holographic</option>
-          <option value="metallic">Metallic</option>
-        </select>
+        <label>Card effects</label>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={selectedStyles.includes("holographic")}
+            onChange={e =>
+              toggleStyle("holographic", e.target.checked)
+            }
+          />
+          Holographic surface
+        </label>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={selectedStyles.includes("metallic")}
+            onChange={e =>
+              toggleStyle("metallic", e.target.checked)
+            }
+          />
+          Metallic border and text
+        </label>
       </div>
 
-      <div className="field">
-        <label>Color mode</label>
-        <select
-          value={finish.colorMode}
-          onChange={e =>
-            update({ colorMode: e.target.value as FinishColorMode })
-          }
-        >
-          <option value="rainbow">Rainbow</option>
-          <option value="dominant">Dominant color</option>
-          <option value="manual">Custom color</option>
-        </select>
-      </div>
+      {selectedStyles.includes("holographic") && (
+        <>
+          <div className="field">
+            <label>Holographic color</label>
+            <input
+              type="color"
+              value={finish.holoColor ?? "#a9dfff"}
+              onChange={e => update({ holoColor: e.target.value })}
+            />
+          </div>
 
-      {finish.colorMode === "manual" && (
+          <div className="field">
+            <label>
+              Holographic intensity: {finish.holoIntensity ?? 65}%
+            </label>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={finish.holoIntensity ?? 65}
+              onChange={e =>
+                update({ holoIntensity: Number(e.target.value) })
+              }
+            />
+          </div>
+        </>
+      )}
+
+      {selectedStyles.includes("metallic") && (
         <div className="field">
-          <label>Custom color</label>
+          <label>Metallic color</label>
           <input
             type="color"
-            value={finish.customColor ?? "#a9dfff"}
-            onChange={e => update({ customColor: e.target.value })}
+            value={finish.metallicColor ?? "#c6d1df"}
+            onChange={e =>
+              update({ metallicColor: e.target.value })
+            }
           />
         </div>
       )}
-
-      <div className="field">
-        <label>Finish intensity: {finish.intensity}%</label>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={finish.intensity}
-          onChange={e =>
-            update({ intensity: Number(e.target.value) })
-          }
-        />
-      </div>
     </div>
   );
 }

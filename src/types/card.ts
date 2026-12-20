@@ -11,18 +11,31 @@ export interface LabelPreset extends CardLabel {
   id: string;
 }
 
+
 export type FinishStyle = "holographic" | "metallic";
 export type FinishTarget = "border" | "logo" | "text" | "surface";
 export type FinishColorMode = "rainbow" | "dominant" | "manual";
 
+
 export interface CardFinish {
-  enabled: boolean;
-  style: FinishStyle;
+  enabled?: boolean;
+  styles?: FinishStyle[];
+  style?: FinishStyle; // Legacy compatibility
+
   targets: FinishTarget[];
   colorMode: FinishColorMode;
+
+  // Legacy intensity
   intensity: number;
+
+  // Independent finish settings
+  holoColor?: string;
+  metallicColor?: string;
+  holoIntensity?: number;
   customColor?: string;
 }
+
+
 
 export interface Card {
   id: string;

@@ -36,6 +36,7 @@ interface FaceProps {
   logoUrl?: string;
   metallic?: boolean;
   metallicColor?: string;
+  metallicAngle?: number;
 }
 
 function sparkle(cx: number, cy: number, w: number, h: number, k = 0.16) {
@@ -57,13 +58,15 @@ function Frame({
   accent,
   hasLogo,
   metallic = false,
-  metallicColor = "#a9dfff",
+  metallicColor = "#c6d1df",
+  metallicAngle = 110,
 }: {
   uid: string;
   accent: string;
   hasLogo: boolean;
   metallic?: boolean;
   metallicColor?: string;
+  metallicAngle?: number;
 }) {
   
   const frameStroke = metallic
@@ -102,18 +105,21 @@ function Frame({
     >
       <defs>
         <linearGradient
-          id={`${uid}-metallic`}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="0%"
-        >
-          <stop offset="0%" stopColor={metallicColor} />
-          <stop offset="35%" stopColor="#ffffff" />
-          <stop offset="50%" stopColor={metallicColor} />
-          <stop offset="70%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor={metallicColor} />
-        </linearGradient>
+  id={`${uid}-metallic`}
+  x1="0%"
+  y1="0%"
+  x2="100%"
+  y2="0%"
+  gradientTransform={`rotate(${metallicAngle} 0.5 0.5)`}
+>
+  <stop offset="0%" stopColor={metallicColor} />
+  <stop offset="20%" stopColor="#ffffff" />
+  <stop offset="38%" stopColor={metallicColor} />
+  <stop offset="50%" stopColor="#ffffff" />
+  <stop offset="65%" stopColor="#8290a4" />
+  <stop offset="82%" stopColor="#ffffff" />
+  <stop offset="100%" stopColor={metallicColor} />
+</linearGradient>
 
         <mask
           id={`${uid}-frame`}
@@ -261,6 +267,7 @@ export function CardFace({
   logoUrl,
   metallic = false,
   metallicColor = "#a9dfff",
+  metallicAngle = 110,
 }: FaceProps) {
   const accent = card.accent ?? DEFAULT_ACCENT;
   const shade = resolveShade(card.shade, accent);
@@ -286,6 +293,7 @@ export function CardFace({
       className="card"
       style={{
         "--metallic-color": metallicColor,
+        "--metal-angle": `${metallicAngle}deg`,
       } as CSSProperties}
     >
       <div className="card__art">
@@ -322,6 +330,7 @@ export function CardFace({
         hasLogo={hasLogo}
         metallic={metallic}
         metallicColor={metallicColor}
+        metallicAngle={metallicAngle}
       />
 
       {labels.length > 0 && (

@@ -4,12 +4,13 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent,
 } from "react";
+
 import type { Card, Collection, Side } from "../../types/card";
 import { useAssetUrl } from "../../hooks/useAssetUrl";
 import { artLayout } from "../../utils/artLayout";
 import { CardFace, CardBackFace } from "./CardFaces";
-
 interface Props {
   card: Card;
   collection?: Collection;
@@ -56,33 +57,55 @@ export default function CardPreview({
   const backUrl = useAssetUrl(card.backAssetId ?? collection?.backAssetId);
 
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
+const [metallicAngle, setMetallicAngle] = useState(110);
   const stageRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
 
-  const target = useRef({ x: 0, y: 0, mx: 70, my: 25 });
-  const current = useRef({ x: 0, y: 0, mx: 70, my: 25 });
+  const target = useRef({
+    x: 0,
+    y: 0,
+    mx: 70,
+    my: 25,
+  });
+
+  const current = useRef({
+    x: 0,
+    y: 0,
+    mx: 70,
+    my: 25,
+  });
 
   const pts = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<Gesture>(null);
 
+  // Finish configuration: supports both effects simultaneously.
   const finish = card.finish;
-  const holographic = finish?.style === "holographic";
-  const metallic = finish?.style === "metallic";
 
-  const intensity = finish?.intensity ?? 25;
+const selectedStyles =
+  finish?.styles ??
+  (finish?.style ? [finish.style] : []);
 
-  const holoColor =
-    finish?.colorMode === "manual"
-      ? finish.customColor ?? "#a9dfff"
-      : finish?.colorMode === "dominant"
-        ? card.accent ?? "#a9dfff"
-        : "#a9dfff";
+const holographic = selectedStyles.includes("holographic");
+const metallic = selectedStyles.includes("metallic");
+const hasFinish = holographic || metallic;
+
+const holoColor = finish?.holoColor ?? "#a9dfff";
+const metallicColor = finish?.metallicColor ?? "#c6d1df";
+
+const holoIntensity =
+  finish?.holoIntensity ?? finish?.intensity ?? 65;
+
+const finishVars = {
+  "--finish-intensity": holoIntensity,
+  "--holo-color": holoColor,
+  "--metallic-color": metallicColor,
+} as CSSProperties;
 
   const canPan =
     pan && !!onArtChange && side === "front" && !!card.artAssetId;
 
-  function animateHolo() {
+  // Smoothly animate tilt, glare position and metallic shine angle.
+  function animateFinish() {
     if (rafRef.current !== null) return;
 
     const loop = () => {
@@ -99,16 +122,27 @@ export default function CardPreview({
       if (stage) {
         stage.style.setProperty("--htg-rx", `${c.x.toFixed(2)}deg`);
         stage.style.setProperty("--htg-ry", `${c.y.toFixed(2)}deg`);
+
         stage.style.setProperty("--htg-mx", `${c.mx.toFixed(1)}%`);
         stage.style.setProperty("--htg-my", `${c.my.toFixed(1)}%`);
+
         stage.style.setProperty(
           "--htg-fx",
           `${(-(c.mx - 50) * 0.5).toFixed(1)}px`
         );
+
         stage.style.setProperty(
           "--htg-fy",
           `${(-(c.my - 50) * 0.4).toFixed(1)}px`
         );
+
+        // Metallic shine angle follows pointer movement.
+        const angle = 110 + (c.mx - 50) * 0.7 + (c.my - 50) * 0.3;
+
+stage.style.setProperty(
+  "--metal-angle",
+  `${angle.toFixed(1)}deg`
+);
       }
 
       const moving =
@@ -135,10 +169,11 @@ export default function CardPreview({
     };
   }, []);
 
-  function updateHolo(e: React.PointerEvent<HTMLDivElement>) {
-    if (!holographic || e.pointerType === "touch") return;
+  function updateFinish(e: PointerEvent<HTMLDivElement>) {
+    if (!hasFinish || e.pointerType === "touch") return;
 
     const rect = e.currentTarget.getBoundingClientRect();
+
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
@@ -148,8 +183,12 @@ export default function CardPreview({
       mx: px * 100,
       my: py * 100,
     };
+    const angle = 110 + (px * 100 - 50) * 0.7 +
+  (py * 100 - 50) * 0.3;
 
-    animateHolo();
+setMetallicAngle(angle);
+
+    animateFinish();
   }
 
   function begin() {
@@ -178,11 +217,12 @@ export default function CardPreview({
     }
   }
 
-  function down(e: React.PointerEvent<HTMLDivElement>) {
-    updateHolo(e);
+  function down(e: PointerEvent<HTMLDivElement>) {
+    updateFinish(e);
 
-    if (!holographic) {
+    if (!hasFinish) {
       const rect = e.currentTarget.getBoundingClientRect();
+
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
 
@@ -195,6 +235,7 @@ export default function CardPreview({
     if (!canPan) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
+
     pts.current.set(e.pointerId, {
       x: e.clientX,
       y: e.clientY,
@@ -203,11 +244,12 @@ export default function CardPreview({
     begin();
   }
 
-  function move(e: React.PointerEvent<HTMLDivElement>) {
-    updateHolo(e);
+  function move(e: PointerEvent<HTMLDivElement>) {
+    updateFinish(e);
 
-    if (!holographic) {
+    if (!hasFinish) {
       const rect = e.currentTarget.getBoundingClientRect();
+
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
 
@@ -230,6 +272,7 @@ export default function CardPreview({
 
     if (g.kind === "pan") {
       const { ox, oy } = artLayout(card);
+
       const dx = (e.clientX - g.x) / scale;
       const dy = (e.clientY - g.y) / scale;
 
@@ -239,6 +282,7 @@ export default function CardPreview({
       });
     } else {
       const p = [...pts.current.values()];
+
       const d = Math.hypot(
         p[0].x - p[1].x,
         p[0].y - p[1].y
@@ -250,13 +294,14 @@ export default function CardPreview({
     }
   }
 
-  function up(e: React.PointerEvent<HTMLDivElement>) {
+  function up(e: PointerEvent<HTMLDivElement>) {
     pts.current.delete(e.pointerId);
     begin();
   }
 
   function resetTilt() {
     setTilt({ x: 0, y: 0 });
+    setMetallicAngle(110);
 
     target.current = {
       x: 0,
@@ -265,7 +310,7 @@ export default function CardPreview({
       my: 25,
     };
 
-    animateHolo();
+    animateFinish();
   }
 
   const frontEl = (
@@ -279,31 +324,25 @@ export default function CardPreview({
       }}
     >
       <CardFace
-        card={card}
-        collection={collection}
-        artUrl={artUrl}
-        logoUrl={logoUrl}
-        metallic={metallic}
-        metallicColor={holoColor}
-      />
+  card={card}
+  collection={collection}
+  artUrl={artUrl}
+  logoUrl={logoUrl}
+  metallic={metallic}
+  metallicColor={metallicColor}
+  metallicAngle={metallicAngle}
+/>
 
       {holographic && (
-        <div
-          className="card-holo-overlay"
-          aria-hidden="true"
-          style={{
-            "--finish-intensity": intensity,
-            "--holo-color": holoColor,
-          } as CSSProperties}
-        >
-          <span
-            className={`card-holo-glare ${
-              finish?.colorMode === "rainbow" ? "rainbow" : ""
-            }`}
-          />
-          <span className="card-holo-foil" />
-        </div>
-      )}
+  <div
+    className="card-holo-overlay"
+    aria-hidden="true"
+    style={finishVars}
+  >
+    <span className="card-holo-glare" />
+    <span className="card-holo-foil" />
+  </div>
+)}
     </div>
   );
 
@@ -332,18 +371,18 @@ export default function CardPreview({
       >
         <div
           ref={stageRef}
-          className={holographic ? "card-holo-stage" : undefined}
+          className={hasFinish ? "card-holo-stage" : undefined}
           style={{
             position: "relative",
             width: 750,
             height: 1050,
             transformStyle: "preserve-3d",
-            transform: holographic
-              ? undefined
-              : `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-            transition: holographic
-              ? undefined
-              : "transform 0.25s ease-out",
+            transform: hasFinish
+  ? undefined
+  : `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+transition: hasFinish
+  ? undefined
+  : "transform 0.25s ease-out",
           }}
         >
           {flippable ? (
