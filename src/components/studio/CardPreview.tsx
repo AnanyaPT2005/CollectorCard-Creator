@@ -113,11 +113,11 @@ const metallicTargets =
 const holoIntensity =
   finish?.holoIntensity ?? finish?.intensity ?? 75;
 
-const finishVars = {
-  "--finish-intensity": holoIntensity,
-  "--holo-color": holoColor,
-  "--metallic-color": metallicColor,
-} as CSSProperties;
+// const finishVars = {
+//   "--finish-intensity": holoIntensity,
+//   "--holo-color": holoColor,
+//   "--metallic-color": metallicColor,
+// } as CSSProperties;
 
   const canPan =
     pan && !!onArtChange && side === "front" && !!card.artAssetId;
