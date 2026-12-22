@@ -11,6 +11,7 @@ import { getOrCreateCollection } from "./db/collectionRepo";
 import { downloadPng } from "./utils/exportPng";
 import { db } from "./db/db";
 import type { Card, Collection, Side } from "./types/card";
+import { exportHtml } from "./utils/exportHtml";
 
 const DRAFT_KEY = "draft";
 interface Draft { card: Card; collectionName: string; pendingBack?: string }
@@ -104,7 +105,7 @@ export default function App() {
   }
 
   const download = () => downloadPng(card, previewCollection, side);
-
+const downloadHtml = () => exportHtml(card, previewCollection);
   if (!loaded) return null;
 
   if (isMobile && view === "studio") {
@@ -122,6 +123,7 @@ export default function App() {
         onSave={handleSave}
         status={status}
         onDownload={download}
+        onExportHtml={downloadHtml}
         onNew={handleNew}
         onGallery={() => setView("gallery")}
       />
@@ -158,6 +160,7 @@ export default function App() {
                 <button className={side === "back" ? "active" : ""} onClick={() => setSide("back")}>Back</button>
               </div>
               <button onClick={download}>Download {side} PNG</button>
+              <button onClick={downloadHtml}>Export interactive HTML</button>
             </div>
             <CardPreview
               card={card}

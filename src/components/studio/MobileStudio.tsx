@@ -31,6 +31,7 @@ interface Props {
   onDownload: () => void;
   onNew: () => void;
   onGallery: () => void;
+  onExportHtml: () => void;
 }
 
 type Tab = "text" | "style" | "image" | "more";
@@ -80,6 +81,9 @@ export default function MobileStudio(p: Props) {
         <button onClick={p.onDownload} title="Download PNG">
           ↓ PNG
         </button>
+        <button onClick={p.onExportHtml}>
+  HTML
+</button>
 
         <div className="seg">
           <button
