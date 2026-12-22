@@ -1,3 +1,4 @@
+
 import { createElement, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -22,7 +23,6 @@ function escapeHtml(value: string) {
       '"': "&quot;",
       "'": "&#39;",
     };
-
     return entities[char];
   });
 }
@@ -43,16 +43,15 @@ async function waitForImages(host: HTMLElement) {
     })
   );
 
-  await new Promise<void>(resolve =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-  );
+  await new Promise<void>((resolve) => {
+  requestAnimationFrame(() => resolve());
+});
 }
 
 async function getAssetUrl(assetId?: string): Promise<string | undefined> {
   if (!assetId) return undefined;
 
   const asset = await db.assets.get(assetId);
-
   if (!asset) return undefined;
 
   return URL.createObjectURL(asset.blob);
@@ -61,10 +60,8 @@ async function getAssetUrl(assetId?: string): Promise<string | undefined> {
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-
     reader.onload = () => resolve(reader.result as string);
     reader.onerror = () => reject(new Error("Could not embed card image"));
-
     reader.readAsDataURL(blob);
   });
 }
@@ -80,13 +77,12 @@ async function makeImageSourcesStandalone(root: HTMLElement) {
 
       try {
         const response = await fetch(src);
-
         if (!response.ok) return;
 
         const blob = await response.blob();
         img.setAttribute("src", await blobToDataUrl(blob));
       } catch (error) {
-        console.warn("Could not embed an image:", src, error);
+        console.warn("Could not embed image:", src, error);
       }
 
       img.removeAttribute("srcset");
@@ -94,10 +90,6 @@ async function makeImageSourcesStandalone(root: HTMLElement) {
   );
 }
 
-/**
- * Copies computed styles into the cloned DOM.
- * This makes the exported card independent of the app's CSS files.
- */
 function copyComputedStyles(source: Element, target: Element) {
   const computed = window.getComputedStyle(source);
 
@@ -116,22 +108,51 @@ function copyComputedStyles(source: Element, target: Element) {
     }
   }
 
-  const sourceChildren = Array.from(source.children);
-  const targetChildren = Array.from(target.children);
-
-  sourceChildren.forEach((child, index) => {
-    const targetChild = targetChildren[index];
-
-    if (targetChild) {
-      copyComputedStyles(child, targetChild);
-    }
+  Array.from(source.children).forEach((child, index) => {
+    const targetChild = target.children[index];
+    if (targetChild) copyComputedStyles(child, targetChild);
   });
 }
 
 /**
- * Creates a standalone HTML representation of a rendered React card.
- * Text and SVG remain live DOM elements instead of being rasterized.
+ * Keep text and SVG as live elements.
+ * Move metallic styling from FitText's outer box to its inner text span.
  */
+function prepareMetallicText(root: HTMLElement) {
+  const wrappers = Array.from(
+    root.querySelectorAll<HTMLElement>(".card__metallic-text")
+  );
+
+  wrappers.forEach(wrapper => {
+    wrapper.classList.remove("card__metallic-text");
+
+    wrapper.style.background = "none";
+    wrapper.style.backgroundImage = "none";
+    wrapper.style.backgroundClip = "border-box";
+    wrapper.style.webkitBackgroundClip = "border-box";
+    wrapper.style.webkitTextFillColor = "initial";
+    wrapper.style.color = "inherit";
+    wrapper.style.textShadow = "none";
+
+    function wrapTextNodes(parent: Node) {
+      Array.from(parent.childNodes).forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (!node.textContent?.trim()) return;
+
+          const span = document.createElement("span");
+          span.className = "metallic-text-content";
+          span.textContent = node.textContent;
+
+          parent.replaceChild(span, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          wrapTextNodes(node);
+        }
+      });
+    }
+
+    wrapTextNodes(wrapper);
+  });
+}
 async function renderStandaloneElement(
   element: ReactElement
 ): Promise<string> {
@@ -147,12 +168,10 @@ async function renderStandaloneElement(
   `;
 
   document.body.appendChild(host);
-
   const root = createRoot(host);
 
   try {
     flushSync(() => root.render(element));
-
     await waitForImages(host);
 
     const source = host.firstElementChild;
@@ -164,7 +183,7 @@ async function renderStandaloneElement(
     const clone = source.cloneNode(true) as HTMLElement;
 
     copyComputedStyles(source, clone);
-
+    prepareMetallicText(clone);
     await makeImageSourcesStandalone(clone);
 
     return clone.outerHTML;
@@ -223,7 +242,9 @@ function createHtml(
   const holoOverlay = holographic
     ? `
       <div class="card-holo-overlay" aria-hidden="true">
-        <span class="card-holo-glare ${holoMode === "rainbow" ? "rainbow" : ""}"></span>
+        <span class="card-holo-glare ${
+          holoMode === "rainbow" ? "rainbow" : ""
+        }"></span>
         <span class="card-holo-foil"></span>
       </div>
     `
@@ -234,7 +255,6 @@ function createHtml(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>${cardTitle} - Card</title>
 
 <style>
@@ -262,6 +282,12 @@ body {
   aspect-ratio: 750 / 1050;
   perspective: 1400px;
   touch-action: pan-y;
+  --mx: 70%;
+  --my: 25%;
+  --metal-x: 50%;
+  --fx: 0px;
+  --fy: 0px;
+  --card-scale: 0.5733;
 }
 
 .tilt-shell {
@@ -289,8 +315,8 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 5%;
   overflow: hidden;
+  border-radius: 5%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -303,15 +329,14 @@ body {
   transform: rotateY(180deg);
 }
 
-.face > img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: fill;
+/* Scale the original card as one unit. */
+.front > .card,
+.back > .cardback {
+  transform: scale(var(--card-scale));
+  transform-origin: top left;
 }
 
 /* Holographic finish */
-
 .card-holo-overlay {
   position: absolute;
   inset: 0;
@@ -324,13 +349,12 @@ body {
 .card-holo-glare {
   position: absolute;
   inset: -20%;
-  background:
-    radial-gradient(
-      ellipse at var(--mx, 70%) var(--my, 25%),
-      rgba(255,255,255,.85),
-      ${safeHoloColor} 20%,
-      transparent 55%
-    );
+  background: radial-gradient(
+    ellipse at var(--mx, 70%) var(--my, 25%),
+    rgba(255,255,255,.85),
+    ${safeHoloColor} 20%,
+    transparent 55%
+  );
   mix-blend-mode: color-dodge;
   opacity: ${intensity / 100};
 }
@@ -363,27 +387,29 @@ body {
   );
   mix-blend-mode: overlay;
   opacity: ${intensity / 150};
-  transform: translate(var(--fx, 0px), var(--fy, 0px));
+  transform: translate(var(--fx), var(--fy));
 }
 
-/* Metallic text: the gradient is clipped to the actual text. */
-
-.metallic-export .card__metallic-text,
-.metallic-export .card__metallic-text * {
-  background-size: 250% 100% !important;
-  background-position: var(--metal-x, 50%) center !important;
-  transition: none !important;
+/* Metallic text: gradient belongs to the text span, not its box. */
+.metallic-export .metallic-text-content {
+  display: inline-block;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  background-image: ${
+    metallicRainbow
+      ? "linear-gradient(110deg, #ff70c8, #72e5ff, #fff, #c18cff, #ffdb78, #ff70c8)"
+      : `repeating-linear-gradient(115deg, rgba(255,255,255,.12) 0px, rgba(255,255,255,.12) 1px, transparent 1px, transparent 3px), linear-gradient(var(--metal-angle,110deg), ${safeMetallicColor} 0%, #fff 22%, #8794a7 38%, #fff 50%, ${safeMetallicColor} 72%, #fff 88%, ${safeMetallicColor} 100%)`
+  };
+  background-size: 100% 100%, 250% 100%;
+  background-position: center, var(--metal-x, 50%) center;
+  background-clip: text;
+  -webkit-background-clip: text;
+  text-shadow: none !important;
 }
 
-/* Keep metallic text readable while the gradient moves. */
-.metallic-export .card__metallic-text {
-  position: relative;
+/* Metallic SVG frame */
+.metallic-export .card__frame {
   z-index: 31;
-}
-
-/* Metallic frame uses the SVG gradient already present in the card. */
-.metallic-export .card__metallic-border {
-  stroke: url(#metallic-gradient);
 }
 
 .controls {
@@ -421,22 +447,43 @@ button:hover {
     width: min(88vw, 430px);
   }
 }
+  /* Metallic effect applies only to actual text glyphs. */
+.metallic-export .metallic-glyph {
+  display: inline;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background-image: ${metallicRainbow
+    ? `linear-gradient(
+        110deg,
+        #ff70c8,
+        #72e5ff,
+        #ffffff,
+        #c18cff,
+        #ffdb78,
+        #ff70c8
+      )`
+    : `linear-gradient(
+        110deg,
+        ${safeMetallicColor} 0%,
+        #ffffff 20%,
+        #8290a4 38%,
+        #ffffff 50%,
+        ${safeMetallicColor} 72%,
+        #ffffff 88%,
+        ${safeMetallicColor} 100%
+      )`};
+  background-size: 250% 100%;
+  background-position: var(--metal-x, 50%) center;
+  background-clip: text;
+  -webkit-background-clip: text;
+  text-shadow: none !important;
+}
 </style>
 </head>
 
 <body>
 
-<div
-  class="viewer"
-  id="viewer"
-  style="
-    --mx: 70%;
-    --my: 25%;
-    --metal-x: 50%;
-    --fx: 0px;
-    --fy: 0px;
-  "
->
+<div class="viewer" id="viewer">
   <div class="tilt-shell" id="tiltShell">
     <div class="card-inner" id="cardInner">
 
@@ -466,46 +513,65 @@ const inner = document.getElementById("cardInner");
 
 let flipped = false;
 
+function updateCardScale() {
+  const scale = viewer.clientWidth / 750;
+  viewer.style.setProperty("--card-scale", scale);
+}
+
+updateCardScale();
+
+if (window.ResizeObserver) {
+  new ResizeObserver(updateCardScale).observe(viewer);
+} else {
+  window.addEventListener("resize", updateCardScale);
+}
+
 const metallicElements = viewer.querySelectorAll(
-  ".card__metallic-text, .card__metallic-text *"
+  ".metallic-text-content"
 );
 
-const metallicGradients = viewer.querySelectorAll(
-  'linearGradient[id*="metallic"], linearGradient[id*="Metallic"]'
-);
+const metallicCards = viewer.querySelectorAll(".card");
+
+function updateMetallic(x, y) {
+  const angle = 110 + (x - 0.5) * 35 + (y - 0.5) * 15;
+
+  metallicCards.forEach(card => {
+    card.style.setProperty("--metal-angle", angle + "deg");
+  });
+
+  viewer.style.setProperty("--metal-x", (x * 100) + "%");
+
+  metallicElements.forEach(element => {
+    element.style.backgroundPosition =
+      "center, " + (x * 100) + "% center";
+  });
+}
 
 function updateTilt(event) {
   const rect = viewer.getBoundingClientRect();
 
-  const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-  const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+  const x = Math.max(
+    0,
+    Math.min(1, (event.clientX - rect.left) / rect.width)
+  );
+
+  const y = Math.max(
+    0,
+    Math.min(1, (event.clientY - rect.top) / rect.height)
+  );
 
   const rx = (0.5 - y) * 18;
   const ry = (x - 0.5) * 18;
 
   viewer.style.setProperty("--mx", (x * 100) + "%");
   viewer.style.setProperty("--my", (y * 100) + "%");
-
-  viewer.style.setProperty("--metal-x", (x * 100) + "%");
   viewer.style.setProperty("--fx", ((x - 0.5) * -24) + "px");
   viewer.style.setProperty("--fy", ((y - 0.5) * -24) + "px");
 
   shell.style.transform =
     "rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
 
-  // Move the metallic gradient across the actual text.
-  metallicElements.forEach(element => {
-    element.style.backgroundPosition = (x * 100) + "% center";
-  });
-
-  // Move the SVG metallic border gradient, where present.
-  metallicGradients.forEach(gradient => {
-    const angle = (x - 0.5) * 35;
-    gradient.setAttribute(
-      "gradientTransform",
-      "rotate(" + angle + " .5 .5)"
-    );
-  });
+  updateMetallic(x, y);
 }
 
 function resetTilt() {
@@ -513,17 +579,10 @@ function resetTilt() {
 
   viewer.style.setProperty("--mx", "70%");
   viewer.style.setProperty("--my", "25%");
-  viewer.style.setProperty("--metal-x", "50%");
   viewer.style.setProperty("--fx", "0px");
   viewer.style.setProperty("--fy", "0px");
 
-  metallicElements.forEach(element => {
-    element.style.backgroundPosition = "50% center";
-  });
-
-  metallicGradients.forEach(gradient => {
-    gradient.removeAttribute("gradientTransform");
-  });
+  updateMetallic(0.5, 0.5);
 }
 
 viewer.addEventListener("pointermove", updateTilt);

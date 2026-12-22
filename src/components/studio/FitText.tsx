@@ -65,7 +65,6 @@ export default function FitText({
   return (
     <div
       ref={ref}
-      className={className}
       style={{
         position: "absolute",
         left,
@@ -79,7 +78,18 @@ export default function FitText({
         ...style,
       }}
     >
-      {children}
+      <span
+        className={className}
+        style={{
+          display: "inline-block",
+          maxWidth: "100%",
+          whiteSpace: "inherit",
+          overflowWrap: "inherit",
+          lineHeight: "inherit",
+        }}
+      >
+        {children}
+      </span>
     </div>
   );
 }

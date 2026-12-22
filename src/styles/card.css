@@ -301,3 +301,84 @@
   z-index: 31;
   pointer-events: none;
 }
+
+.front,
+.back {
+  position: absolute;
+}
+
+.front > .card,
+.back > .cardback {
+  transform: scale(var(--card-scale, 0.5733));
+  transform-origin: top left;
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.front > .card,
+.back > .cardback {
+  position: absolute;
+  width: 750px;
+  height: 1050px;
+  transform: scale(var(--card-scale, 0.5733));
+  transform-origin: top left;
+}
+
+.metallic-text-content {
+  display: inline;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background: linear-gradient(
+    110deg,
+    #777 0%,
+    #fff 20%,
+    #a78bd8 40%,
+    #fff 55%,
+    #777 75%
+  );
+  background-size: 250% 100%;
+  background-position: var(--metal-x, 50%) center;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.front > .card,
+.back > .cardback {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 750px;
+  height: 1050px;
+  transform: scale(var(--card-scale, 0.5733));
+  transform-origin: top left;
+}
+
+.face .card__svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 750px;
+  height: 1050px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.face .card__frame {
+  pointer-events: none;
+}
+
+.face .card-holo-overlay {
+  z-index: 40;
+}
